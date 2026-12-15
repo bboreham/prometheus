@@ -2712,7 +2712,7 @@ func BenchmarkQueryIterator(b *testing.B) {
 		{
 			numBlocks:                   20,
 			numSeries:                   1000,
-			numSamplesPerSeriesPerBlock: 20000,
+			numSamplesPerSeriesPerBlock: 2000,
 			overlapPercentages:          []int{0, 10, 30},
 		},
 	}

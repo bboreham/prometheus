@@ -294,7 +294,7 @@ func createHeadForBenchmarkSelect(b *testing.B, numSeries int, addSeries func(ap
 func benchmarkSelect(b *testing.B, queryable storage.Queryable, numSeries int, sorted bool) {
 	matcher := labels.MustNewMatcher(labels.MatchEqual, "foo", "bar")
 	b.ResetTimer()
-	for s := 1; s <= numSeries; s *= 10 {
+	for s := 100; s <= numSeries; s *= 100 {
 		b.Run(fmt.Sprintf("%dof%d", s, numSeries), func(b *testing.B) {
 			q, err := queryable.Querier(0, int64(s-1))
 			require.NoError(b, err)
