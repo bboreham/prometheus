@@ -3140,17 +3140,17 @@ type sample struct {
 }
 
 func newSample(st, t int64, v float64, h *histogram.Histogram, fh *histogram.FloatHistogram) chunks.Sample {
-	return sample{st, t, v, h, fh}
+	return &sample{st, t, v, h, fh}
 }
 
-func (s sample) T() int64 { return s.t }
+func (s *sample) T() int64 { return s.t }
 
-func (s sample) ST() int64                     { return s.st }
-func (s sample) F() float64                    { return s.f }
-func (s sample) H() *histogram.Histogram       { return s.h }
-func (s sample) FH() *histogram.FloatHistogram { return s.fh }
+func (s *sample) ST() int64                     { return s.st }
+func (s *sample) F() float64                    { return s.f }
+func (s *sample) H() *histogram.Histogram       { return s.h }
+func (s *sample) FH() *histogram.FloatHistogram { return s.fh }
 
-func (s sample) Type() chunkenc.ValueType {
+func (s *sample) Type() chunkenc.ValueType {
 	switch {
 	case s.h != nil:
 		return chunkenc.ValHistogram
@@ -3161,7 +3161,7 @@ func (s sample) Type() chunkenc.ValueType {
 	}
 }
 
-func (s sample) Copy() chunks.Sample {
+func (s *sample) Copy() chunks.Sample {
 	c := sample{t: s.t, f: s.f}
 	if s.h != nil {
 		c.h = s.h.Copy()
@@ -3169,7 +3169,7 @@ func (s sample) Copy() chunks.Sample {
 	if s.fh != nil {
 		c.fh = s.fh.Copy()
 	}
-	return c
+	return &c
 }
 
 // memSeries is the in-memory representation of a series. None of its methods

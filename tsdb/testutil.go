@@ -44,86 +44,86 @@ type testValue struct {
 
 type sampleTypeScenario struct {
 	sampleType string
-	appendFunc func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error)
-	sampleFunc func(ts, value int64) sample
+	appendFunc func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error)
+	sampleFunc func(ts, value int64) chunks.Sample
 }
 
 var sampleTypeScenarios = map[string]sampleTypeScenario{
 	float: {
 		sampleType: sampleMetricTypeFloat,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, f: float64(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, f: float64(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, s.f, nil, nil, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, f: float64(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, f: float64(value)}
 		},
 	},
 	intHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, h: tsdbutil.GenerateTestHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, h: tsdbutil.GenerateTestHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, s.h, nil, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, h: tsdbutil.GenerateTestHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, h: tsdbutil.GenerateTestHistogram(value)}
 		},
 	},
 	floatHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, nil, s.fh, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(value)}
 		},
 	},
 	customBucketsIntHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, h: tsdbutil.GenerateTestCustomBucketsHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, h: tsdbutil.GenerateTestCustomBucketsHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, s.h, nil, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, h: tsdbutil.GenerateTestCustomBucketsHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, h: tsdbutil.GenerateTestCustomBucketsHistogram(value)}
 		},
 	},
 	customBucketsFloatHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, fh: tsdbutil.GenerateTestCustomBucketsFloatHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, fh: tsdbutil.GenerateTestCustomBucketsFloatHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, nil, s.fh, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, fh: tsdbutil.GenerateTestCustomBucketsFloatHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, fh: tsdbutil.GenerateTestCustomBucketsFloatHistogram(value)}
 		},
 	},
 	gaugeIntHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, h: tsdbutil.GenerateTestGaugeHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, h: tsdbutil.GenerateTestGaugeHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, s.h, nil, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, h: tsdbutil.GenerateTestGaugeHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, h: tsdbutil.GenerateTestGaugeHistogram(value)}
 		},
 	},
 	gaugeFloatHistogram: {
 		sampleType: sampleMetricTypeHistogram,
-		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error) {
-			s := sample{t: ts, fh: tsdbutil.GenerateTestGaugeFloatHistogram(value)}
+		appendFunc: func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error) {
+			s := &sample{t: ts, fh: tsdbutil.GenerateTestGaugeFloatHistogram(value)}
 			ref, err := appender.Append(0, lbls, 0, ts, 0, nil, s.fh, storage.AOptions{})
 			return ref, s, err
 		},
-		sampleFunc: func(ts, value int64) sample {
-			return sample{t: ts, fh: tsdbutil.GenerateTestGaugeFloatHistogram(value)}
+		sampleFunc: func(ts, value int64) chunks.Sample {
+			return &sample{t: ts, fh: tsdbutil.GenerateTestGaugeFloatHistogram(value)}
 		},
 	},
 }

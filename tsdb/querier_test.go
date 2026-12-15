@@ -319,24 +319,24 @@ func TestBlockQuerier(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchRegexp, "a", ".*")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}, sample{0, 5, 1, nil, nil}, sample{0, 6, 7, nil, nil}, sample{0, 7, 2, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}, &sample{0, 5, 1, nil, nil}, &sample{0, 6, 7, nil, nil}, &sample{0, 7, 2, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}}, []chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}}, []chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}}, []chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}}, []chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}}, []chunks.Sample{sample{0, 5, 1, nil, nil}, sample{0, 6, 7, nil, nil}, sample{0, 7, 2, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}}, []chunks.Sample{&sample{0, 5, 1, nil, nil}, &sample{0, 6, 7, nil, nil}, &sample{0, 7, 2, nil, nil}},
 				),
 			}),
 		},
@@ -346,18 +346,18 @@ func TestBlockQuerier(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchEqual, "a", "a")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}}, []chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}}, []chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}}, []chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}}, []chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 		},
@@ -370,20 +370,20 @@ func TestBlockQuerier(t *testing.T) {
 			ms:    []*labels.Matcher{labels.MustNewMatcher(labels.MatchEqual, "a", "a")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}},
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}},
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 		},
@@ -396,18 +396,18 @@ func TestBlockQuerier(t *testing.T) {
 			ms:    []*labels.Matcher{labels.MustNewMatcher(labels.MatchEqual, "a", "a")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 		},
@@ -490,24 +490,24 @@ func TestBlockQuerier_AgainstHeadWithOpenChunks(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchRegexp, "a", ".*")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}, sample{0, 5, 1, nil, nil}, sample{0, 6, 7, nil, nil}, sample{0, 7, 2, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}, &sample{0, 5, 1, nil, nil}, &sample{0, 6, 7, nil, nil}, &sample{0, 7, 2, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}, sample{0, 5, 1, nil, nil}, sample{0, 6, 7, nil, nil}, sample{0, 7, 2, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}, &sample{0, 5, 1, nil, nil}, &sample{0, 6, 7, nil, nil}, &sample{0, 7, 2, nil, nil}},
 				),
 			}),
 		},
@@ -517,18 +517,18 @@ func TestBlockQuerier_AgainstHeadWithOpenChunks(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchEqual, "a", "a")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 2, 3, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 3, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+					[]chunks.Sample{&sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 				),
 			}),
 		},
@@ -573,18 +573,18 @@ func TestBlockQuerier_TrimmingDoesNotModifyOriginalTombstoneIntervals(t *testing
 		ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchRegexp, "a", "a")},
 		exp: newMockSeriesSet([]storage.Series{
 			storage.NewListSeries(labels.FromStrings("a", "a"),
-				[]chunks.Sample{sample{0, 3, 4, nil, nil}, sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+				[]chunks.Sample{&sample{0, 3, 4, nil, nil}, &sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 			),
 			storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-				[]chunks.Sample{sample{0, 3, 3, nil, nil}, sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+				[]chunks.Sample{&sample{0, 3, 3, nil, nil}, &sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 			),
 		}),
 		expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 			storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-				[]chunks.Sample{sample{0, 3, 4, nil, nil}}, []chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+				[]chunks.Sample{&sample{0, 3, 4, nil, nil}}, []chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 			),
 			storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-				[]chunks.Sample{sample{0, 3, 3, nil, nil}}, []chunks.Sample{sample{0, 5, 3, nil, nil}, sample{0, 6, 6, nil, nil}},
+				[]chunks.Sample{&sample{0, 3, 3, nil, nil}}, []chunks.Sample{&sample{0, 5, 3, nil, nil}, &sample{0, 6, 6, nil, nil}},
 			),
 		}),
 	}
@@ -672,24 +672,24 @@ func TestBlockQuerierDelete(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchRegexp, "a", ".*")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}, sample{0, 5, 1, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}, &sample{0, 5, 1, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}, sample{0, 7, 4, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}, &sample{0, 7, 4, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("b", "b"),
-					[]chunks.Sample{sample{0, 1, 3, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 6, nil, nil}}, []chunks.Sample{sample{0, 5, 1, nil, nil}},
+					[]chunks.Sample{&sample{0, 1, 3, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 6, nil, nil}}, []chunks.Sample{&sample{0, 5, 1, nil, nil}},
 				),
 			}),
 		},
@@ -699,18 +699,18 @@ func TestBlockQuerierDelete(t *testing.T) {
 			ms:   []*labels.Matcher{labels.MustNewMatcher(labels.MatchEqual, "a", "a")},
 			exp: newMockSeriesSet([]storage.Series{
 				storage.NewListSeries(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListSeries(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}},
 				),
 			}),
 			expChks: newMockChunkSeriesSet([]storage.ChunkSeries{
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a"),
-					[]chunks.Sample{sample{0, 5, 2, nil, nil}, sample{0, 6, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 2, nil, nil}, &sample{0, 6, 3, nil, nil}},
 				),
 				storage.NewListChunkSeriesFromSamples(labels.FromStrings("a", "a", "b", "b"),
-					[]chunks.Sample{sample{0, 5, 3, nil, nil}},
+					[]chunks.Sample{&sample{0, 5, 3, nil, nil}},
 				),
 			}),
 		},
@@ -911,15 +911,15 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "one chunk",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}},
@@ -927,19 +927,19 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two full chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+					&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}, {7, 9}},
@@ -947,23 +947,23 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "three full chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
-				{sample{0, 10, 22, nil, nil}, sample{0, 203, 3493, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
+				{&sample{0, 10, 22, nil, nil}, &sample{0, 203, 3493, nil, nil}},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}, sample{0, 10, 22, nil, nil}, sample{0, 203, 3493, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}, &sample{0, 10, 22, nil, nil}, &sample{0, 203, 3493, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+					&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 10, 22, nil, nil}, sample{0, 203, 3493, nil, nil},
+					&sample{0, 10, 22, nil, nil}, &sample{0, 203, 3493, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}, {7, 9}, {10, 203}},
@@ -979,8 +979,8 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks and seek beyond chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			seek: 10,
 
@@ -989,27 +989,27 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks and seek on middle of first chunk",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			seek: 2,
 
 			seekSuccess: true,
 			expected: []chunks.Sample{
-				sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 		},
 		{
 			name: "two chunks and seek before first chunk",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			seek: -32,
 
 			seekSuccess: true,
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 		},
 		// Deletion / Trim cases.
@@ -1021,20 +1021,20 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks with trimmed first and last samples from edge chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: math.MinInt64, Maxt: 2}}.Add(tombstones.Interval{Mint: 9, Maxt: math.MaxInt64}),
 
 			expected: []chunks.Sample{
-				sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil},
+				&sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 89, nil, nil},
+					&sample{0, 7, 89, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{3, 6}, {7, 7}},
@@ -1042,20 +1042,20 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks with trimmed middle sample of first chunk",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: 2, Maxt: 3}},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+					&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}, {7, 9}},
@@ -1063,20 +1063,20 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks with deletion across two chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: 6, Maxt: 7}},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 9, 8, nil, nil},
+					&sample{0, 9, 8, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 3}, {9, 9}},
@@ -1084,17 +1084,17 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks with first chunk deleted",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: 1, Maxt: 6}},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+				&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil},
+					&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{7, 9}},
@@ -1103,22 +1103,22 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "two chunks with trimmed first and last samples from edge chunks, seek from middle of first chunk",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: math.MinInt64, Maxt: 2}}.Add(tombstones.Interval{Mint: 9, Maxt: math.MaxInt64}),
 
 			seek:        3,
 			seekSuccess: true,
 			expected: []chunks.Sample{
-				sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 89, nil, nil},
+				&sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 89, nil, nil},
 			},
 		},
 		{
 			name: "one chunk where all samples are trimmed",
 			samples: [][]chunks.Sample{
-				{sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
-				{sample{0, 7, 89, nil, nil}, sample{0, 9, 8, nil, nil}},
+				{&sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
+				{&sample{0, 7, 89, nil, nil}, &sample{0, 9, 8, nil, nil}},
 			},
 			intervals: tombstones.Intervals{{Mint: math.MinInt64, Maxt: 3}}.Add(tombstones.Interval{Mint: 4, Maxt: math.MaxInt64}),
 
@@ -1129,24 +1129,24 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one histogram chunk",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
 				},
 			},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-				sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
-				sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
-				sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+				&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+				&sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
+				&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+				&sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
-					sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
-					sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
+					&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+					&sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}},
@@ -1155,21 +1155,21 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one histogram chunk intersect with earlier deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 1, Maxt: 2}},
 			expected: []chunks.Sample{
-				sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
-				sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+				&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+				&sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
-					sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+					&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+					&sample{0, 6, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{3, 6}},
@@ -1178,23 +1178,23 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one histogram chunk intersect with later deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestHistogram(6), nil},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 5, Maxt: 20}},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-				sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
-				sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+				&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+				&sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
+				&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
-					sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(2)), nil},
+					&sample{0, 3, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(3)), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 3}},
@@ -1203,24 +1203,24 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one float histogram chunk",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
 				},
 			},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-				sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
-				sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
-				sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+				&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+				&sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
+				&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+				&sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
-					sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
-					sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
+					&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+					&sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}},
@@ -1229,21 +1229,21 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one float histogram chunk intersect with earlier deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 1, Maxt: 2}},
 			expected: []chunks.Sample{
-				sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
-				sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+				&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+				&sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
-					sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+					&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+					&sample{0, 6, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{3, 6}},
@@ -1252,23 +1252,23 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one float histogram chunk intersect with later deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 5, Maxt: 20}},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-				sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
-				sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+				&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+				&sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
+				&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
-					sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(2))},
+					&sample{0, 3, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(3))},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 3}},
@@ -1277,24 +1277,24 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge histogram chunk",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 				},
 			},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-				sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-				sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-				sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+				&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+				&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+				&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+				&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}},
@@ -1303,21 +1303,21 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge histogram chunk intersect with earlier deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 1, Maxt: 2}},
 			expected: []chunks.Sample{
-				sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-				sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+				&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+				&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{3, 6}},
@@ -1326,23 +1326,23 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge histogram chunk intersect with later deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
-					sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 6, 0, tsdbutil.GenerateTestGaugeHistogram(6), nil},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 5, Maxt: 20}},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-				sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-				sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+				&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+				&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+				&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
-					sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
-					sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
+					&sample{0, 1, 0, tsdbutil.GenerateTestGaugeHistogram(1), nil},
+					&sample{0, 2, 0, tsdbutil.GenerateTestGaugeHistogram(2), nil},
+					&sample{0, 3, 0, tsdbutil.GenerateTestGaugeHistogram(3), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 3}},
@@ -1351,24 +1351,24 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge float histogram",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 				},
 			},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-				sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-				sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-				sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+				&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+				&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+				&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+				&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}},
@@ -1377,21 +1377,21 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge float histogram chunk intersect with earlier deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 1, Maxt: 2}},
 			expected: []chunks.Sample{
-				sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-				sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+				&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+				&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{3, 6}},
@@ -1400,23 +1400,23 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "one gauge float histogram chunk intersect with later deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
-					sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 6, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(6)},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 5, Maxt: 20}},
 			expected: []chunks.Sample{
-				sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-				sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-				sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+				&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+				&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+				&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
-					sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
-					sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
+					&sample{0, 1, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(1)},
+					&sample{0, 2, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(2)},
+					&sample{0, 3, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 3}},
@@ -1424,31 +1424,31 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 		{
 			name: "three full mixed chunks",
 			samples: [][]chunks.Sample{
-				{sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}},
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				},
 				{
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil}, sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+				&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil}, &sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, &sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, &sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, &sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 1, 2, nil, nil}, sample{0, 2, 3, nil, nil}, sample{0, 3, 5, nil, nil}, sample{0, 6, 1, nil, nil},
+					&sample{0, 1, 2, nil, nil}, &sample{0, 2, 3, nil, nil}, &sample{0, 3, 5, nil, nil}, &sample{0, 6, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{1, 6}, {7, 9}, {10, 203}},
@@ -1457,30 +1457,30 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "three full mixed chunks in different order",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				},
-				{sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil}},
+				{&sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil}},
 				{
-					sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil}, sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+				&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, &sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, &sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil}, &sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, &sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil},
+					&sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{7, 9}, {11, 16}, {100, 203}},
@@ -1489,29 +1489,29 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "three full mixed chunks in different order intersect with deletion interval",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 9, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				},
-				{sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil}},
+				{&sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil}},
 				{
-					sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 100, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				},
 			},
 			intervals: tombstones.Intervals{{Mint: 8, Maxt: 11}, {Mint: 15, Maxt: 150}},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+				&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil},
+					&sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{7, 7}, {12, 13}, {203, 203}},
@@ -1520,30 +1520,30 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "three full mixed chunks overlapping",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				},
-				{sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil}},
+				{&sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil}},
 				{
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil}, sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+				&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil}, &sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil}, &sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil}, &sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)}, &sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
-					sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestGaugeHistogram(89), nil},
+					&sample{0, 12, 0, tsdbutil.GenerateTestGaugeHistogram(8), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 11, 2, nil, nil}, sample{0, 12, 3, nil, nil}, sample{0, 13, 5, nil, nil}, sample{0, 16, 1, nil, nil},
+					&sample{0, 11, 2, nil, nil}, &sample{0, 12, 3, nil, nil}, &sample{0, 13, 5, nil, nil}, &sample{0, 16, 1, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
-					sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(22)},
+					&sample{0, 203, 0, nil, tsdbutil.GenerateTestGaugeFloatHistogram(3493)},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{{7, 12}, {11, 16}, {10, 203}},
@@ -1552,56 +1552,56 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "int histogram iterables with counter resets",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-					sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 12, 0, tsdbutil.GenerateTestHistogram(5), nil},
-					sample{0, 15, 0, tsdbutil.GenerateTestHistogram(6), nil},
-					sample{0, 16, 0, tsdbutil.GenerateTestHistogram(7), nil},
+					&sample{0, 12, 0, tsdbutil.GenerateTestHistogram(5), nil},
+					&sample{0, 15, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 16, 0, tsdbutil.GenerateTestHistogram(7), nil},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 17, 0, tsdbutil.GenerateTestHistogram(5), nil},
+					&sample{0, 17, 0, tsdbutil.GenerateTestHistogram(5), nil},
 				},
 				{
-					sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
-					sample{0, 19, 0, tsdbutil.GenerateTestHistogram(7), nil},
+					&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 19, 0, tsdbutil.GenerateTestHistogram(7), nil},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 20, 0, tsdbutil.GenerateTestHistogram(5), nil},
-					sample{0, 21, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 20, 0, tsdbutil.GenerateTestHistogram(5), nil},
+					&sample{0, 21, 0, tsdbutil.GenerateTestHistogram(6), nil},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-				sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
-				sample{0, 12, 0, tsdbutil.GenerateTestHistogram(5), nil},
-				sample{0, 15, 0, tsdbutil.GenerateTestHistogram(6), nil},
-				sample{0, 16, 0, tsdbutil.GenerateTestHistogram(7), nil},
-				sample{0, 17, 0, tsdbutil.GenerateTestHistogram(5), nil},
-				sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
-				sample{0, 19, 0, tsdbutil.GenerateTestHistogram(7), nil},
-				sample{0, 20, 0, tsdbutil.GenerateTestHistogram(5), nil},
-				sample{0, 21, 0, tsdbutil.GenerateTestHistogram(6), nil},
+				&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+				&sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
+				&sample{0, 12, 0, tsdbutil.GenerateTestHistogram(5), nil},
+				&sample{0, 15, 0, tsdbutil.GenerateTestHistogram(6), nil},
+				&sample{0, 16, 0, tsdbutil.GenerateTestHistogram(7), nil},
+				&sample{0, 17, 0, tsdbutil.GenerateTestHistogram(5), nil},
+				&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+				&sample{0, 19, 0, tsdbutil.GenerateTestHistogram(7), nil},
+				&sample{0, 20, 0, tsdbutil.GenerateTestHistogram(5), nil},
+				&sample{0, 21, 0, tsdbutil.GenerateTestHistogram(6), nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-					sample{0, 8, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(9)), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 8, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(9)), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 12, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
-					sample{0, 15, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
-					sample{0, 16, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
+					&sample{0, 12, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
+					&sample{0, 15, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+					&sample{0, 16, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 17, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
+					&sample{0, 17, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
-					sample{0, 19, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
+					&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 19, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 20, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
-					sample{0, 21, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
+					&sample{0, 20, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(5)), nil},
+					&sample{0, 21, 0, tsdbutil.SetHistogramNotCounterReset(tsdbutil.GenerateTestHistogram(6)), nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{
@@ -1621,56 +1621,56 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "float histogram iterables with counter resets",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
-					sample{0, 8, 0, nil, tsdbutil.GenerateTestFloatHistogram(9)},
+					&sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
+					&sample{0, 8, 0, nil, tsdbutil.GenerateTestFloatHistogram(9)},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 12, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
-					sample{0, 15, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
-					sample{0, 16, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
+					&sample{0, 12, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+					&sample{0, 15, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 16, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 17, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+					&sample{0, 17, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
 				},
 				{
-					sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
-					sample{0, 19, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
+					&sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 19, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 20, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
-					sample{0, 21, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 20, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+					&sample{0, 21, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
-				sample{0, 8, 0, nil, tsdbutil.GenerateTestFloatHistogram(9)},
-				sample{0, 12, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
-				sample{0, 15, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
-				sample{0, 16, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
-				sample{0, 17, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
-				sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
-				sample{0, 19, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
-				sample{0, 20, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
-				sample{0, 21, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+				&sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
+				&sample{0, 8, 0, nil, tsdbutil.GenerateTestFloatHistogram(9)},
+				&sample{0, 12, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+				&sample{0, 15, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+				&sample{0, 16, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
+				&sample{0, 17, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+				&sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+				&sample{0, 19, 0, nil, tsdbutil.GenerateTestFloatHistogram(7)},
+				&sample{0, 20, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)},
+				&sample{0, 21, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
-					sample{0, 8, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(9))},
+					&sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)},
+					&sample{0, 8, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(9))},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 12, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
-					sample{0, 15, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
-					sample{0, 16, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(7))},
+					&sample{0, 12, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
+					&sample{0, 15, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+					&sample{0, 16, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(7))},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 17, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
+					&sample{0, 17, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
-					sample{0, 19, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(7))},
+					&sample{0, 18, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)},
+					&sample{0, 19, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(7))},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 20, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
-					sample{0, 21, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
+					&sample{0, 20, 0, nil, tsdbutil.SetFloatHistogramCounterReset(tsdbutil.GenerateTestFloatHistogram(5))},
+					&sample{0, 21, 0, nil, tsdbutil.SetFloatHistogramNotCounterReset(tsdbutil.GenerateTestFloatHistogram(6))},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{
@@ -1690,61 +1690,61 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 			name: "iterables with mixed encodings and counter resets",
 			samples: [][]chunks.Sample{
 				{
-					sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-					sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
-					sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
-					sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
-					sample{0, 12, 13, nil, nil},
-					sample{0, 13, 14, nil, nil},
-					sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
+					&sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
+					&sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
+					&sample{0, 12, 13, nil, nil},
+					&sample{0, 13, 14, nil, nil},
+					&sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
 					// Counter reset should be detected when chunks are created from the iterable.
-					sample{0, 15, 0, tsdbutil.GenerateTestHistogram(7), nil},
+					&sample{0, 15, 0, tsdbutil.GenerateTestHistogram(7), nil},
 				},
 				{
-					sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
-					sample{0, 19, 45, nil, nil},
+					&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 19, 45, nil, nil},
 				},
 			},
 
 			expected: []chunks.Sample{
-				sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-				sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
-				sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
-				sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
-				sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
-				sample{0, 12, 13, nil, nil},
-				sample{0, 13, 14, nil, nil},
-				sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
-				sample{0, 15, 0, tsdbutil.GenerateTestHistogram(7), nil},
-				sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
-				sample{0, 19, 45, nil, nil},
+				&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+				&sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
+				&sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
+				&sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
+				&sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
+				&sample{0, 12, 13, nil, nil},
+				&sample{0, 13, 14, nil, nil},
+				&sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
+				&sample{0, 15, 0, tsdbutil.GenerateTestHistogram(7), nil},
+				&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+				&sample{0, 19, 45, nil, nil},
 			},
 			expectedChks: []chunks.Meta{
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
-					sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
+					&sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 8, 0, tsdbutil.GenerateTestHistogram(9), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
-					sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
-					sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
+					&sample{0, 9, 0, nil, tsdbutil.GenerateTestFloatHistogram(10)},
+					&sample{0, 10, 0, nil, tsdbutil.GenerateTestFloatHistogram(11)},
+					&sample{0, 11, 0, nil, tsdbutil.GenerateTestFloatHistogram(12)},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 12, 13, nil, nil},
-					sample{0, 13, 14, nil, nil},
+					&sample{0, 12, 13, nil, nil},
+					&sample{0, 13, 14, nil, nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
+					&sample{0, 14, 0, tsdbutil.GenerateTestHistogram(8), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 15, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
+					&sample{0, 15, 0, tsdbutil.SetHistogramCounterReset(tsdbutil.GenerateTestHistogram(7)), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
+					&sample{0, 18, 0, tsdbutil.GenerateTestHistogram(6), nil},
 				}),
 				assureChunkFromSamples(t, []chunks.Sample{
-					sample{0, 19, 45, nil, nil},
+					&sample{0, 19, 45, nil, nil},
 				}),
 			},
 			expectedMinMaxTimes: []minMaxTimes{
@@ -1784,7 +1784,7 @@ func TestPopulateWithTombSeriesIterators(t *testing.T) {
 					if tc.seekSuccess {
 						// After successful seek iterator is ready. Grab the value.
 						t, v := it.At()
-						r = append(r, sample{t: t, f: v})
+						r = append(r, &sample{t: t, f: v})
 					}
 				}
 				expandedResult, err := storage.ExpandSamples(it, newSample)
@@ -1885,8 +1885,8 @@ func TestPopulateWithDelSeriesIterator_DoubleSeek(t *testing.T) {
 			valType: chunkenc.ValFloat,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 1, nil, nil}, sample{0, 2, 2, nil, nil}, sample{0, 3, 3, nil, nil}},
-				{sample{0, 4, 4, nil, nil}, sample{0, 5, 5, nil, nil}},
+				{&sample{0, 1, 1, nil, nil}, &sample{0, 2, 2, nil, nil}, &sample{0, 3, 3, nil, nil}},
+				{&sample{0, 4, 4, nil, nil}, &sample{0, 5, 5, nil, nil}},
 			},
 		},
 		{
@@ -1894,8 +1894,8 @@ func TestPopulateWithDelSeriesIterator_DoubleSeek(t *testing.T) {
 			valType: chunkenc.ValHistogram,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil}, sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil}, sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil}},
-				{sample{0, 4, 0, tsdbutil.GenerateTestHistogram(4), nil}, sample{0, 5, 0, tsdbutil.GenerateTestHistogram(5), nil}},
+				{&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(1), nil}, &sample{0, 2, 0, tsdbutil.GenerateTestHistogram(2), nil}, &sample{0, 3, 0, tsdbutil.GenerateTestHistogram(3), nil}},
+				{&sample{0, 4, 0, tsdbutil.GenerateTestHistogram(4), nil}, &sample{0, 5, 0, tsdbutil.GenerateTestHistogram(5), nil}},
 			},
 		},
 		{
@@ -1903,8 +1903,8 @@ func TestPopulateWithDelSeriesIterator_DoubleSeek(t *testing.T) {
 			valType: chunkenc.ValFloatHistogram,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)}, sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)}, sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)}},
-				{sample{0, 4, 0, nil, tsdbutil.GenerateTestFloatHistogram(4)}, sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)}},
+				{&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(1)}, &sample{0, 2, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)}, &sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(3)}},
+				{&sample{0, 4, 0, nil, tsdbutil.GenerateTestFloatHistogram(4)}, &sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(5)}},
 			},
 		},
 	}
@@ -1938,7 +1938,7 @@ func TestPopulateWithDelSeriesIterator_SeekInCurrentChunk(t *testing.T) {
 			valType: chunkenc.ValFloat,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 2, nil, nil}, sample{0, 3, 4, nil, nil}, sample{0, 5, 6, nil, nil}, sample{0, 7, 8, nil, nil}},
+				{&sample{0, 1, 2, nil, nil}, &sample{0, 3, 4, nil, nil}, &sample{0, 5, 6, nil, nil}, &sample{0, 7, 8, nil, nil}},
 				{},
 			},
 		},
@@ -1947,7 +1947,7 @@ func TestPopulateWithDelSeriesIterator_SeekInCurrentChunk(t *testing.T) {
 			valType: chunkenc.ValHistogram,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 0, tsdbutil.GenerateTestHistogram(2), nil}, sample{0, 3, 0, tsdbutil.GenerateTestHistogram(4), nil}, sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil}},
+				{&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(2), nil}, &sample{0, 3, 0, tsdbutil.GenerateTestHistogram(4), nil}, &sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, &sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil}},
 				{},
 			},
 		},
@@ -1956,7 +1956,7 @@ func TestPopulateWithDelSeriesIterator_SeekInCurrentChunk(t *testing.T) {
 			valType: chunkenc.ValFloatHistogram,
 			chks: [][]chunks.Sample{
 				{},
-				{sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)}, sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(4)}, sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
+				{&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(2)}, &sample{0, 3, 0, nil, tsdbutil.GenerateTestFloatHistogram(4)}, &sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, &sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
 				{},
 			},
 		},
@@ -1988,21 +1988,21 @@ func TestPopulateWithDelSeriesIterator_SeekWithMinTime(t *testing.T) {
 			name:    "float",
 			valType: chunkenc.ValFloat,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 6, nil, nil}, sample{0, 5, 6, nil, nil}, sample{0, 6, 8, nil, nil}},
+				{&sample{0, 1, 6, nil, nil}, &sample{0, 5, 6, nil, nil}, &sample{0, 6, 8, nil, nil}},
 			},
 		},
 		{
 			name:    "histogram",
 			valType: chunkenc.ValHistogram,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 0, tsdbutil.GenerateTestHistogram(6), nil}, sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, sample{0, 6, 0, tsdbutil.GenerateTestHistogram(8), nil}},
+				{&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(6), nil}, &sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, &sample{0, 6, 0, tsdbutil.GenerateTestHistogram(8), nil}},
 			},
 		},
 		{
 			name:    "float histogram",
 			valType: chunkenc.ValFloatHistogram,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
+				{&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, &sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, &sample{0, 6, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
 			},
 		},
 	}
@@ -2031,21 +2031,21 @@ func TestPopulateWithDelSeriesIterator_NextWithMinTime(t *testing.T) {
 			name:    "float",
 			valType: chunkenc.ValFloat,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 6, nil, nil}, sample{0, 5, 6, nil, nil}, sample{0, 7, 8, nil, nil}},
+				{&sample{0, 1, 6, nil, nil}, &sample{0, 5, 6, nil, nil}, &sample{0, 7, 8, nil, nil}},
 			},
 		},
 		{
 			name:    "histogram",
 			valType: chunkenc.ValHistogram,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 0, tsdbutil.GenerateTestHistogram(6), nil}, sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil}},
+				{&sample{0, 1, 0, tsdbutil.GenerateTestHistogram(6), nil}, &sample{0, 5, 0, tsdbutil.GenerateTestHistogram(6), nil}, &sample{0, 7, 0, tsdbutil.GenerateTestHistogram(8), nil}},
 			},
 		},
 		{
 			name:    "float histogram",
 			valType: chunkenc.ValFloatHistogram,
 			chks: [][]chunks.Sample{
-				{sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
+				{&sample{0, 1, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, &sample{0, 5, 0, nil, tsdbutil.GenerateTestFloatHistogram(6)}, &sample{0, 7, 0, nil, tsdbutil.GenerateTestFloatHistogram(8)}},
 			},
 		},
 	}
@@ -2067,19 +2067,19 @@ func TestPopulateWithDelSeriesIterator_WithST(t *testing.T) {
 	// Samples with non-zero ST values to test ST preservation.
 	samplesWithST := [][]chunks.Sample{
 		{
-			sample{st: 100, t: 1000, f: 1.0},
-			sample{st: 200, t: 2000, f: 2.0},
-			sample{st: 300, t: 3000, f: 3.0},
+			&sample{st: 100, t: 1000, f: 1.0},
+			&sample{st: 200, t: 2000, f: 2.0},
+			&sample{st: 300, t: 3000, f: 3.0},
 		},
 	}
 
 	// Samples with varying ST patterns.
 	samplesVaryingST := [][]chunks.Sample{
 		{
-			sample{st: 0, t: 1000, f: 1.0},    // st=0
-			sample{st: 1500, t: 1500, f: 1.5}, // st=t
-			sample{st: 1900, t: 2000, f: 2.0}, // st=t-100
-			sample{st: 500, t: 3000, f: 3.0},  // st < t
+			&sample{st: 0, t: 1000, f: 1.0},    // st=0
+			&sample{st: 1500, t: 1500, f: 1.5}, // st=t
+			&sample{st: 1900, t: 2000, f: 2.0}, // st=t-100
+			&sample{st: 500, t: 3000, f: 3.0},  // st < t
 		},
 	}
 
@@ -2092,19 +2092,19 @@ func TestPopulateWithDelSeriesIterator_WithST(t *testing.T) {
 			name:    "all samples have non-zero ST",
 			samples: samplesWithST,
 			expected: []chunks.Sample{
-				sample{st: 100, t: 1000, f: 1.0},
-				sample{st: 200, t: 2000, f: 2.0},
-				sample{st: 300, t: 3000, f: 3.0},
+				&sample{st: 100, t: 1000, f: 1.0},
+				&sample{st: 200, t: 2000, f: 2.0},
+				&sample{st: 300, t: 3000, f: 3.0},
 			},
 		},
 		{
 			name:    "samples with varying ST patterns",
 			samples: samplesVaryingST,
 			expected: []chunks.Sample{
-				sample{st: 0, t: 1000, f: 1.0},
-				sample{st: 1500, t: 1500, f: 1.5},
-				sample{st: 1900, t: 2000, f: 2.0},
-				sample{st: 500, t: 3000, f: 3.0},
+				&sample{st: 0, t: 1000, f: 1.0},
+				&sample{st: 1500, t: 1500, f: 1.5},
+				&sample{st: 1900, t: 2000, f: 2.0},
+				&sample{st: 500, t: 3000, f: 3.0},
 			},
 		},
 	}
@@ -2121,7 +2121,7 @@ func TestPopulateWithDelSeriesIterator_WithST(t *testing.T) {
 				for it.Next() != chunkenc.ValNone {
 					st := it.AtST()
 					ts, v := it.At()
-					result = append(result, sample{st: st, t: ts, f: v})
+					result = append(result, &sample{st: st, t: ts, f: v})
 				}
 				require.NoError(t, it.Err())
 				require.Equal(t, tc.expected, result)
@@ -2137,7 +2137,7 @@ func TestPopulateWithDelSeriesIterator_WithST(t *testing.T) {
 				for it.Next() != chunkenc.ValNone {
 					st := it.AtST()
 					ts, v := it.At()
-					result = append(result, sample{st: st, t: ts, f: v})
+					result = append(result, &sample{st: st, t: ts, f: v})
 				}
 				require.NoError(t, it.Err())
 				require.Equal(t, tc.expected, result)
@@ -2150,18 +2150,18 @@ func TestPopulateWithDelSeriesIterator_WithST(t *testing.T) {
 // correctly preserved when re-encoding chunks with deletions.
 func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 	samplesWithST := []chunks.Sample{
-		sample{st: 100, t: 1000, f: 1.0},
-		sample{st: 200, t: 2000, f: 2.0},
-		sample{st: 300, t: 3000, f: 3.0},
-		sample{st: 400, t: 4000, f: 4.0},
-		sample{st: 500, t: 5000, f: 5.0},
+		&sample{st: 100, t: 1000, f: 1.0},
+		&sample{st: 200, t: 2000, f: 2.0},
+		&sample{st: 300, t: 3000, f: 3.0},
+		&sample{st: 400, t: 4000, f: 4.0},
+		&sample{st: 500, t: 5000, f: 5.0},
 	}
 	samplesWithNoLeadingST := []chunks.Sample{
-		sample{st: 0, t: 1000, f: 1.0},
-		sample{st: 0, t: 2000, f: 2.0},
-		sample{st: 0, t: 3000, f: 3.0},
-		sample{st: 400, t: 4000, f: 4.0},
-		sample{st: 500, t: 5000, f: 5.0},
+		&sample{st: 0, t: 1000, f: 1.0},
+		&sample{st: 0, t: 2000, f: 2.0},
+		&sample{st: 0, t: 3000, f: 3.0},
+		&sample{st: 400, t: 4000, f: 4.0},
+		&sample{st: 500, t: 5000, f: 5.0},
 	}
 
 	cases := []struct {
@@ -2182,9 +2182,9 @@ func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 			// Delete samples at t=2000 and t=4000.
 			intervals: tombstones.Intervals{{Mint: 2000, Maxt: 2000}, {Mint: 4000, Maxt: 4000}},
 			expected: []chunks.Sample{
-				sample{st: 100, t: 1000, f: 1.0},
-				sample{st: 300, t: 3000, f: 3.0},
-				sample{st: 500, t: 5000, f: 5.0},
+				&sample{st: 100, t: 1000, f: 1.0},
+				&sample{st: 300, t: 3000, f: 3.0},
+				&sample{st: 500, t: 5000, f: 5.0},
 			},
 		},
 		{
@@ -2193,10 +2193,10 @@ func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 			// Delete first sample.
 			intervals: tombstones.Intervals{{Mint: 1000, Maxt: 1000}},
 			expected: []chunks.Sample{
-				sample{st: 200, t: 2000, f: 2.0},
-				sample{st: 300, t: 3000, f: 3.0},
-				sample{st: 400, t: 4000, f: 4.0},
-				sample{st: 500, t: 5000, f: 5.0},
+				&sample{st: 200, t: 2000, f: 2.0},
+				&sample{st: 300, t: 3000, f: 3.0},
+				&sample{st: 400, t: 4000, f: 4.0},
+				&sample{st: 500, t: 5000, f: 5.0},
 			},
 		},
 		{
@@ -2207,10 +2207,10 @@ func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 			// Delete first sample.
 			intervals: tombstones.Intervals{{Mint: 1000, Maxt: 1000}},
 			expected: []chunks.Sample{
-				sample{st: 0, t: 2000, f: 2.0},
-				sample{st: 0, t: 3000, f: 3.0},
-				sample{st: 400, t: 4000, f: 4.0},
-				sample{st: 500, t: 5000, f: 5.0},
+				&sample{st: 0, t: 2000, f: 2.0},
+				&sample{st: 0, t: 3000, f: 3.0},
+				&sample{st: 400, t: 4000, f: 4.0},
+				&sample{st: 500, t: 5000, f: 5.0},
 			},
 		},
 	}
@@ -2230,7 +2230,7 @@ func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 					for chkIt.Next() != chunkenc.ValNone {
 						st := chkIt.AtST()
 						ts, v := chkIt.At()
-						result = append(result, sample{st: st, t: ts, f: v})
+						result = append(result, &sample{st: st, t: ts, f: v})
 					}
 					require.NoError(t, chkIt.Err())
 				}
@@ -2251,7 +2251,7 @@ func TestPopulateWithDelChunkSeriesIterator_WithST(t *testing.T) {
 					for chkIt.Next() != chunkenc.ValNone {
 						st := chkIt.AtST()
 						ts, v := chkIt.At()
-						result = append(result, sample{st: st, t: ts, f: v})
+						result = append(result, &sample{st: st, t: ts, f: v})
 					}
 					require.NoError(t, chkIt.Err())
 				}
@@ -2332,7 +2332,7 @@ func TestDeletedIterator(t *testing.T) {
 	// Insert random stuff from (0, 1000).
 	act := make([]chunks.Sample, 1000)
 	for i := range 1000 {
-		act[i] = sample{st: int64(i / 2), t: int64(i), f: rand.Float64()}
+		act[i] = &sample{st: int64(i / 2), t: int64(i), f: rand.Float64()}
 	}
 	meta, err := chunks.ChunkFromSamples(act)
 	require.NoError(t, err)

@@ -3945,7 +3945,7 @@ func TestHeadAppender_PendingCommitUnderflowIsReportedNotFatal(t *testing.T) {
 	q, err := NewBlockQuerier(h, math.MinInt64, math.MaxInt64)
 	require.NoError(t, err)
 	require.Equal(t,
-		map[string][]chunks.Sample{`{a="1"}`: {sample{t: 100, f: 1}}},
+		map[string][]chunks.Sample{`{a="1"}`: {&sample{t: 100, f: 1}}},
 		query(t, q, labels.MustNewMatcher(labels.MatchEqual, "a", "1")))
 }
 
@@ -4789,7 +4789,7 @@ func TestHeadAppender_STStorage_WALReplay(t *testing.T) {
 			name: "float",
 			append: func(app storage.AppenderV2, lbls labels.Labels, st, ts int64) (chunks.Sample, error) {
 				_, err := app.Append(0, lbls, st, ts, float64(ts), nil, nil, storage.AOptions{})
-				return sample{st: st, t: ts, f: float64(ts)}, err
+				return &sample{st: st, t: ts, f: float64(ts)}, err
 			},
 		},
 		{
@@ -4798,7 +4798,7 @@ func TestHeadAppender_STStorage_WALReplay(t *testing.T) {
 				h := tsdbutil.GenerateTestHistogram(ts)
 				h.CounterResetHint = histogram.NotCounterReset
 				_, err := app.Append(0, lbls, st, ts, 0, h, nil, storage.AOptions{})
-				return sample{st: st, t: ts, h: h}, err
+				return &sample{st: st, t: ts, h: h}, err
 			},
 		},
 		{
@@ -4807,7 +4807,7 @@ func TestHeadAppender_STStorage_WALReplay(t *testing.T) {
 				fh := tsdbutil.GenerateTestFloatHistogram(ts)
 				fh.CounterResetHint = histogram.NotCounterReset
 				_, err := app.Append(0, lbls, st, ts, 0, nil, fh, storage.AOptions{})
-				return sample{st: st, t: ts, fh: fh}, err
+				return &sample{st: st, t: ts, fh: fh}, err
 			},
 		},
 	} {
@@ -4923,13 +4923,13 @@ func TestHeadAppender_STStorage_WBLReplay(t *testing.T) {
 			name: "float",
 			append: func(app storage.AppenderV2, lbls labels.Labels, st, ts int64) (chunks.Sample, error) {
 				_, err := app.Append(0, lbls, st, ts, float64(ts), nil, nil, storage.AOptions{})
-				return sample{st: st, t: ts, f: float64(ts)}, err
+				return &sample{st: st, t: ts, f: float64(ts)}, err
 			},
 			expandOOO: func(it chunkenc.Iterator) ([]chunks.Sample, error) {
 				var got []chunks.Sample
 				for it.Next() != chunkenc.ValNone {
 					t, v := it.At()
-					got = append(got, sample{st: it.AtST(), t: t, f: v})
+					got = append(got, &sample{st: it.AtST(), t: t, f: v})
 				}
 				return got, it.Err()
 			},
@@ -4940,13 +4940,13 @@ func TestHeadAppender_STStorage_WBLReplay(t *testing.T) {
 				h := tsdbutil.GenerateTestHistogram(ts)
 				h.CounterResetHint = histogram.NotCounterReset
 				_, err := app.Append(0, lbls, st, ts, 0, h, nil, storage.AOptions{})
-				return sample{st: st, t: ts, h: h}, err
+				return &sample{st: st, t: ts, h: h}, err
 			},
 			expandOOO: func(it chunkenc.Iterator) ([]chunks.Sample, error) {
 				var got []chunks.Sample
 				for it.Next() != chunkenc.ValNone {
 					t, h := it.AtHistogram(nil)
-					got = append(got, sample{st: it.AtST(), t: t, h: h})
+					got = append(got, &sample{st: it.AtST(), t: t, h: h})
 				}
 				return got, it.Err()
 			},
@@ -4957,13 +4957,13 @@ func TestHeadAppender_STStorage_WBLReplay(t *testing.T) {
 				fh := tsdbutil.GenerateTestFloatHistogram(ts)
 				fh.CounterResetHint = histogram.NotCounterReset
 				_, err := app.Append(0, lbls, st, ts, 0, nil, fh, storage.AOptions{})
-				return sample{st: st, t: ts, fh: fh}, err
+				return &sample{st: st, t: ts, fh: fh}, err
 			},
 			expandOOO: func(it chunkenc.Iterator) ([]chunks.Sample, error) {
 				var got []chunks.Sample
 				for it.Next() != chunkenc.ValNone {
 					t, fh := it.AtFloatHistogram(nil)
-					got = append(got, sample{st: it.AtST(), t: t, fh: fh})
+					got = append(got, &sample{st: it.AtST(), t: t, fh: fh})
 				}
 				return got, it.Err()
 			},
@@ -5081,7 +5081,7 @@ func TestHeadAppender_STStorage_WALReplay_CrossEncoding(t *testing.T) {
 
 	var expected []chunks.Sample
 	for ts := int64(100); ts < 110; ts++ {
-		expected = append(expected, sample{0, ts, float64(ts), nil, nil})
+		expected = append(expected, &sample{0, ts, float64(ts), nil, nil})
 	}
 	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: expected}, got)
 
@@ -5137,7 +5137,7 @@ func TestHeadAppender_STStorage_WALReplay_CrossEncoding_Reverse(t *testing.T) {
 
 	var expected []chunks.Sample
 	for ts := int64(100); ts < 110; ts++ {
-		expected = append(expected, sample{0, ts, float64(ts), nil, nil})
+		expected = append(expected, &sample{0, ts, float64(ts), nil, nil})
 	}
 	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: expected}, got)
 

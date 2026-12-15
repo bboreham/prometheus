@@ -1889,7 +1889,7 @@ func TestHeadCompactionWithHistograms(t *testing.T) {
 						} else {
 							efh.CounterResetHint = histogram.NotCounterReset
 						}
-						*exp = append(*exp, sample{t: minute(tsMinute), fh: efh})
+						*exp = append(*exp, &sample{t: minute(tsMinute), fh: efh})
 					} else {
 						_, err = app.Append(0, lbls, 0, minute(tsMinute), 0, h, nil, storage.AOptions{})
 						eh := h.Copy()
@@ -1898,7 +1898,7 @@ func TestHeadCompactionWithHistograms(t *testing.T) {
 						} else {
 							eh.CounterResetHint = histogram.NotCounterReset
 						}
-						*exp = append(*exp, sample{t: minute(tsMinute), h: eh})
+						*exp = append(*exp, &sample{t: minute(tsMinute), h: eh})
 					}
 					require.NoError(t, err)
 				}
@@ -1910,7 +1910,7 @@ func TestHeadCompactionWithHistograms(t *testing.T) {
 				for tsMinute := from; tsMinute <= to; tsMinute++ {
 					_, err := app.Append(0, lbls, 0, minute(tsMinute), float64(tsMinute), nil, nil, storage.AOptions{})
 					require.NoError(t, err)
-					*exp = append(*exp, sample{t: minute(tsMinute), f: float64(tsMinute)})
+					*exp = append(*exp, &sample{t: minute(tsMinute), f: float64(tsMinute)})
 				}
 				require.NoError(t, app.Commit())
 			}

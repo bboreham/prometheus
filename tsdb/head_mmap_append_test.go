@@ -120,7 +120,7 @@ func TestMemSeries_appendable(t *testing.T) {
 						require.ErrorIs(t, err, storage.ErrDuplicateSampleForTimestamp, "a new head chunk restores in-order duplicate checks")
 						require.NoError(t, a.Rollback())
 
-						want := map[int64]sample{100: scenario.sampleFunc(100, 1), 200: scenario.sampleFunc(200, 2), 300: scenario.sampleFunc(300, 4)}
+						want := map[int64]chunks.Sample{100: scenario.sampleFunc(100, 1), 200: scenario.sampleFunc(200, 2), 300: scenario.sampleFunc(300, 4)}
 						if tc.wantErr == nil {
 							want[150] = scenario.sampleFunc(150, 3)
 						}
@@ -133,17 +133,17 @@ func TestMemSeries_appendable(t *testing.T) {
 						for typ := it.Next(); typ != chunkenc.ValNone; typ = it.Next() {
 							expected, ok := want[it.AtT()]
 							require.True(t, ok, "unexpected timestamp %d", it.AtT())
-							matches := func(expected sample) bool {
+							matches := func(expected chunks.Sample) bool {
 								switch typ {
 								case chunkenc.ValFloat:
 									_, actual := it.At()
-									return expected.f == actual
+									return expected.F() == actual
 								case chunkenc.ValHistogram:
 									_, actual := it.AtHistogram(nil)
-									return expected.h.Equals(actual)
+									return expected.H().Equals(actual)
 								case chunkenc.ValFloatHistogram:
 									_, actual := it.AtFloatHistogram(nil)
-									return expected.fh.Equals(actual)
+									return expected.FH().Equals(actual)
 								}
 								return false
 							}
@@ -277,7 +277,8 @@ func TestMemSeries_appendable(t *testing.T) {
 				if window > 0 {
 					require.NotNil(t, ms.ooo)
 					require.NotNil(t, ms.ooo.oooHeadChunk)
-					require.Contains(t, ms.ooo.oooHeadChunk.chunk.samples, sampleTypeScenarios["float"].sampleFunc(200, 999))
+					s := sampleTypeScenarios["float"].sampleFunc(200, 999)
+					require.True(t, ms.ooo.oooHeadChunk.chunk.hasEqualSample(s.T(), s.F(), s.H(), s.FH()))
 				}
 			})
 		}

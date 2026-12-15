@@ -517,7 +517,7 @@ func TestRuntimeRetentionConfigChange(t *testing.T) {
 
 	for _, m := range blocks {
 		createBlock(t, db.Dir(), genSeriesFromSampleGenerator(10, 10, m.MinTime, m.MaxTime, int64(time.Minute/time.Millisecond), func(ts int64) chunks.Sample {
-			return sample{t: ts, f: rand.Float64()}
+			return &sample{t: ts, f: rand.Float64()}
 		}))
 	}
 
@@ -1000,11 +1000,11 @@ func assureChunkFromSamples(t *testing.T, samples []chunks.Sample) chunks.Meta {
 // TestChunkWriter_ReadAfterWrite ensures that chunk segment are cut at the set segment size and
 // that the resulted segments includes the expected chunks data.
 func TestChunkWriter_ReadAfterWrite(t *testing.T) {
-	chk1 := assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 1, nil, nil}})
-	chk2 := assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 2, nil, nil}})
-	chk3 := assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 3, nil, nil}})
-	chk4 := assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 4, nil, nil}})
-	chk5 := assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 5, nil, nil}})
+	chk1 := assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 1, nil, nil}})
+	chk2 := assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 2, nil, nil}})
+	chk3 := assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 3, nil, nil}})
+	chk4 := assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 4, nil, nil}})
+	chk5 := assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 5, nil, nil}})
 	chunkSize := len(chk1.Chunk.Bytes()) + chunks.MaxChunkLengthFieldSize + chunks.ChunkEncodingSize + crc32.Size
 
 	tests := []struct {
@@ -1206,11 +1206,11 @@ func TestRangeForTimestamp(t *testing.T) {
 func TestChunkReader_ConcurrentReads(t *testing.T) {
 	t.Parallel()
 	chks := []chunks.Meta{
-		assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 1, nil, nil}}),
-		assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 2, nil, nil}}),
-		assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 3, nil, nil}}),
-		assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 4, nil, nil}}),
-		assureChunkFromSamples(t, []chunks.Sample{sample{0, 1, 5, nil, nil}}),
+		assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 1, nil, nil}}),
+		assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 2, nil, nil}}),
+		assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 3, nil, nil}}),
+		assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 4, nil, nil}}),
+		assureChunkFromSamples(t, []chunks.Sample{&sample{0, 1, 5, nil, nil}}),
 	}
 
 	tempDir := t.TempDir()
@@ -2184,16 +2184,16 @@ func TestOOOSampleLossOnWALCheckpointBeforeOOOCompaction(t *testing.T) {
 	}
 }
 
-func copyWithCounterReset(s sample, hint histogram.CounterResetHint) sample {
+func copyWithCounterReset(s *sample, hint histogram.CounterResetHint) *sample {
 	if s.h != nil {
 		h := s.h.Copy()
 		h.CounterResetHint = hint
-		return sample{t: s.t, h: h}
+		return &sample{t: s.t, h: h}
 	}
 
 	h := s.fh.Copy()
 	h.CounterResetHint = hint
-	return sample{t: s.t, fh: h}
+	return &sample{t: s.t, fh: h}
 }
 
 func TestDiskFillingUpAfterDisablingOOO(t *testing.T) {
@@ -2397,7 +2397,7 @@ func TestQueryHistogramFromBlocksWithCompaction(t *testing.T) {
 				testBlockQuerying(t,
 					genHistogramSeries(10, 5, minute(0), minute(119), minute(1), floatHistogram),
 					genSeriesFromSampleGenerator(10, 5, minute(120), minute(239), minute(1), func(ts int64) chunks.Sample {
-						return sample{t: ts, f: rand.Float64()}
+						return &sample{t: ts, f: rand.Float64()}
 					}),
 					genHistogramSeries(10, 5, minute(240), minute(359), minute(1), floatHistogram),
 				)
@@ -2409,7 +2409,7 @@ func TestQueryHistogramFromBlocksWithCompaction(t *testing.T) {
 					genHistogramSeries(10, 5, minute(61), minute(120), minute(1), floatHistogram),
 					genHistogramAndFloatSeries(10, 5, minute(121), minute(180), minute(1), floatHistogram),
 					genSeriesFromSampleGenerator(10, 5, minute(181), minute(240), minute(1), func(ts int64) chunks.Sample {
-						return sample{t: ts, f: rand.Float64()}
+						return &sample{t: ts, f: rand.Float64()}
 					}),
 				)
 			})
@@ -2426,7 +2426,7 @@ func TestQueryHistogramFromBlocksWithCompaction(t *testing.T) {
 				testBlockQuerying(t,
 					genHistogramSeries(10, 5, minute(0), minute(120), minute(3), floatHistogram),
 					genSeriesFromSampleGenerator(10, 5, minute(1), minute(120), minute(3), func(ts int64) chunks.Sample {
-						return sample{t: ts, f: rand.Float64()}
+						return &sample{t: ts, f: rand.Float64()}
 					}),
 					genHistogramSeries(10, 5, minute(2), minute(120), minute(3), floatHistogram),
 				)
@@ -2438,7 +2438,7 @@ func TestQueryHistogramFromBlocksWithCompaction(t *testing.T) {
 					genHistogramSeries(10, 5, minute(46), minute(100), minute(3), floatHistogram),
 					genHistogramAndFloatSeries(10, 5, minute(89), minute(140), minute(3), floatHistogram),
 					genSeriesFromSampleGenerator(10, 5, minute(126), minute(200), minute(3), func(ts int64) chunks.Sample {
-						return sample{t: ts, f: rand.Float64()}
+						return &sample{t: ts, f: rand.Float64()}
 					}),
 				)
 			})
@@ -2488,7 +2488,7 @@ func compareSeries(t require.TestingT, expected, actual map[string][]chunks.Samp
 					eH = eH.Copy()
 					// It is always safe to set the counter reset hint to UnknownCounterReset
 					eH.CounterResetHint = histogram.UnknownCounterReset
-					eS = sample{t: eS.T(), h: eH}
+					eS = &sample{t: eS.T(), h: eH}
 				}
 				require.Equal(t, eH, aH, "histogram sample %d in series %q differs", i, key)
 
@@ -2498,7 +2498,7 @@ func compareSeries(t require.TestingT, expected, actual map[string][]chunks.Samp
 					eFH = eFH.Copy()
 					// It is always safe to set the counter reset hint to UnknownCounterReset
 					eFH.CounterResetHint = histogram.UnknownCounterReset
-					eS = sample{t: eS.T(), fh: eFH}
+					eS = &sample{t: eS.T(), fh: eFH}
 				}
 				require.Equal(t, eFH, aFH, "float histogram sample %d in series %q differs", i, key)
 			}
@@ -2549,7 +2549,7 @@ func TestBlockQuerierAndBlockChunkQuerier(t *testing.T) {
 	}
 	for i := range metas {
 		// Include blockID into series to identify which block got touched.
-		serieses := []storage.Series{storage.NewListSeries(labels.FromMap(map[string]string{"block": fmt.Sprintf("block-%d", i), labels.MetricName: "test_metric"}), []chunks.Sample{sample{t: 0, f: 1}})}
+		serieses := []storage.Series{storage.NewListSeries(labels.FromMap(map[string]string{"block": fmt.Sprintf("block-%d", i), labels.MetricName: "test_metric"}), []chunks.Sample{&sample{t: 0, f: 1}})}
 		blockDir := createBlock(t, db.Dir(), serieses)
 		b, err := OpenBlock(db.logger, blockDir, db.chunkPool, nil)
 		require.NoError(t, err)
@@ -2969,13 +2969,13 @@ func TestStaleSeriesCompaction(t *testing.T) {
 		expHeadQuery := make(map[string][]chunks.Sample)
 		for i := range numSeriesPerCategory {
 			expHeadQuery[fmt.Sprintf(`{name="%s"}`, nonStaleSeries[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, f: v}, sample{t: 200, f: v}, sample{t: 300, f: v},
+				&sample{t: 100, f: v}, &sample{t: 200, f: v}, &sample{t: 300, f: v},
 			}
 			expHeadQuery[fmt.Sprintf(`{name="%s"}`, nonStaleHist[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, h: h}, sample{t: 200, h: nonFirstH}, sample{t: 300, h: nonFirstH},
+				&sample{t: 100, h: h}, &sample{t: 200, h: nonFirstH}, &sample{t: 300, h: nonFirstH},
 			}
 			expHeadQuery[fmt.Sprintf(`{name="%s"}`, nonStaleFHist[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, fh: fh}, sample{t: 200, fh: nonFirstFH}, sample{t: 300, fh: nonFirstFH},
+				&sample{t: 100, fh: fh}, &sample{t: 200, fh: nonFirstFH}, &sample{t: 300, fh: nonFirstFH},
 			}
 		}
 
@@ -2995,22 +2995,22 @@ func TestStaleSeriesCompaction(t *testing.T) {
 		expBlockQuery := make(map[string][]chunks.Sample)
 		for i := range numSeriesPerCategory {
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleSeries[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, f: v}, sample{t: 200, f: staleV},
+				&sample{t: 100, f: v}, &sample{t: 200, f: staleV},
 			}
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleHist[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, h: h}, sample{t: 200, h: staleH},
+				&sample{t: 100, h: h}, &sample{t: 200, h: staleH},
 			}
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleFHist[i].Get("name"))] = []chunks.Sample{
-				sample{t: 100, fh: fh}, sample{t: 200, fh: staleFH},
+				&sample{t: 100, fh: fh}, &sample{t: 200, fh: staleFH},
 			}
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleSeriesCrossingBoundary[i].Get("name"))] = []chunks.Sample{
-				sample{t: 300, f: v}, sample{t: 700, f: v}, sample{t: 1100, f: v}, sample{t: 1200, f: staleV},
+				&sample{t: 300, f: v}, &sample{t: 700, f: v}, &sample{t: 1100, f: v}, &sample{t: 1200, f: staleV},
 			}
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleHistCrossingBoundary[i].Get("name"))] = []chunks.Sample{
-				sample{t: 300, h: h}, sample{t: 700, h: nonFirstH}, sample{t: 1100, h: h}, sample{t: 1200, h: staleH},
+				&sample{t: 300, h: h}, &sample{t: 700, h: nonFirstH}, &sample{t: 1100, h: h}, &sample{t: 1200, h: staleH},
 			}
 			expBlockQuery[fmt.Sprintf(`{name="%s"}`, staleFHistCrossingBoundary[i].Get("name"))] = []chunks.Sample{
-				sample{t: 300, fh: fh}, sample{t: 700, fh: nonFirstFH}, sample{t: 1100, fh: fh}, sample{t: 1200, fh: staleFH},
+				&sample{t: 300, fh: fh}, &sample{t: 700, fh: nonFirstFH}, &sample{t: 1100, fh: fh}, &sample{t: 1200, fh: staleFH},
 			}
 		}
 
@@ -3257,7 +3257,7 @@ func TestStaleSeriesResurrectionOverlapNotMerged(t *testing.T) {
 	t.Cleanup(func() { querier.Close() })
 	got := query(t, querier, labels.MustNewMatcher(labels.MatchEqual, "name", "in_order_kept"))
 	require.Equal(t, map[string][]chunks.Sample{
-		`{name="in_order_kept"}`: {sample{t: 700, f: 42.0}},
+		`{name="in_order_kept"}`: {&sample{t: 700, f: 42.0}},
 	}, got)
 }
 
@@ -3290,7 +3290,7 @@ func TestCompactBlocksLoopDoesNotStarveStaleBlocks(t *testing.T) {
 	oneSeriesBlock := func(name string, mint int64) []storage.Series {
 		return []storage.Series{
 			storage.NewListSeries(labels.FromStrings("name", name),
-				[]chunks.Sample{sample{t: mint, f: 1}, sample{t: mint + 999, f: 1}}),
+				[]chunks.Sample{&sample{t: mint, f: 1}, &sample{t: mint + 999, f: 1}}),
 		}
 	}
 
@@ -4197,9 +4197,9 @@ func TestCompactSelectedSeries_LateAppendDuringCompactionSurvivesRestart(t *test
 
 	// sel survives regardless of isolation, so all three samples remain queryable.
 	expectedSamples := []chunks.Sample{
-		sample{t: 100, f: 10.0},
-		sample{t: 200, f: 20.0},
-		sample{t: lateT, f: lateV},
+		&sample{t: 100, f: 10.0},
+		&sample{t: 200, f: 20.0},
+		&sample{t: lateT, f: lateV},
 	}
 
 	require.Equal(t, uint64(2), db.Head().NumSeries(), "filler + sel: sel must survive eviction")
@@ -4408,9 +4408,9 @@ func TestCompactSelectedSeries_OOOAppendDuringCompactionSurvives(t *testing.T) {
 	require.NoError(t, err)
 	seriesSet := query(t, q, labels.MustNewMatcher(labels.MatchEqual, "name", "selected"))
 	require.Equal(t, []chunks.Sample{
-		sample{t: 100, f: 10.0},
-		sample{t: oooT, f: oooV},
-		sample{t: 200, f: 20.0},
+		&sample{t: 100, f: 10.0},
+		&sample{t: oooT, f: oooV},
+		&sample{t: 200, f: 20.0},
 	}, seriesSet[`{name="selected"}`], "all three samples, including the OOO one, must be visible")
 }
 
@@ -4480,9 +4480,9 @@ func TestCompactSelectedSeries_OpenAppenderCommittingDuringCompaction(t *testing
 		"sel must survive eviction: its late commit changed the fingerprint taken before the block was written")
 
 	expected := []chunks.Sample{
-		sample{t: 100, f: 10.0},
-		sample{t: 200, f: 20.0},
-		sample{t: lateT, f: lateV},
+		&sample{t: 100, f: 10.0},
+		&sample{t: 200, f: 20.0},
+		&sample{t: lateT, f: lateV},
 	}
 	querySelected := func(d *DB) []chunks.Sample {
 		q, err := d.Querier(0, chunkRange)
@@ -4560,8 +4560,8 @@ func TestCompactSelectedSeries_AppenderEvictionRaces(t *testing.T) {
 		require.NoError(t, pending.Commit())
 
 		expected := []chunks.Sample{
-			sample{t: 100, f: 1},
-			sample{t: 200, f: 2},
+			&sample{t: 100, f: 1},
+			&sample{t: 200, f: 2},
 		}
 		querySel := func(d *DB, stage string) {
 			t.Helper()
@@ -4628,8 +4628,8 @@ func TestCompactSelectedSeries_AppenderEvictionRaces(t *testing.T) {
 				require.NoError(t, pending.Commit())
 
 				expected := []chunks.Sample{
-					sample{t: 100, f: 1},
-					sample{t: 200, f: 2},
+					&sample{t: 100, f: 1},
+					&sample{t: 200, f: 2},
 				}
 				querySeries := func(d *DB, stage string) {
 					t.Helper()
@@ -4701,11 +4701,11 @@ func TestSelectedBlockNotMergedWithNonSelectedBlock(t *testing.T) {
 	// past it.
 	createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "non_selected"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 499, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 499, f: 1}}),
 	})
 	selectedDir := createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "selected"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 999, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 999, f: 1}}),
 	})
 
 	// Tag the selected block with the from-selected-series hint, as
@@ -4739,7 +4739,7 @@ func TestSelectedBlockNotMergedWithNonSelectedBlock(t *testing.T) {
 	t.Cleanup(func() { querier.Close() })
 	got := query(t, querier, labels.MustNewMatcher(labels.MatchEqual, "name", "wal_only"))
 	require.Equal(t, map[string][]chunks.Sample{
-		`{name="wal_only"}`: {sample{t: 700, f: 42.0}},
+		`{name="wal_only"}`: {&sample{t: 700, f: 42.0}},
 	}, got)
 }
 
@@ -4778,11 +4778,11 @@ func TestStaleBlockNotMergedWithNonStaleBlock(t *testing.T) {
 	// block extends past the WAL-only sample at t=700.
 	createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "non_stale"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 499, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 499, f: 1}}),
 	})
 	staleDir := createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "stale"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 999, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 999, f: 1}}),
 	})
 
 	// Tag the stale block with the from-stale-series hint, as CompactStaleHead does.
@@ -4812,7 +4812,7 @@ func TestStaleBlockNotMergedWithNonStaleBlock(t *testing.T) {
 	t.Cleanup(func() { querier.Close() })
 	got := query(t, querier, labels.MustNewMatcher(labels.MatchEqual, "name", "wal_only"))
 	require.Equal(t, map[string][]chunks.Sample{
-		`{name="wal_only"}`: {sample{t: 700, f: 42.0}},
+		`{name="wal_only"}`: {&sample{t: 700, f: 42.0}},
 	}, got)
 }
 
@@ -4854,11 +4854,11 @@ func TestOutOfOrderBlockMergePreservesHint(t *testing.T) {
 	// sample at t=700.
 	oooDir1 := createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "ooo_a"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 499, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 499, f: 1}}),
 	})
 	oooDir2 := createBlock(t, db.dir, []storage.Series{
 		storage.NewListSeries(labels.FromStrings("name", "ooo_b"),
-			[]chunks.Sample{sample{t: 0, f: 1}, sample{t: 999, f: 1}}),
+			[]chunks.Sample{&sample{t: 0, f: 1}, &sample{t: 999, f: 1}}),
 	})
 
 	// Tag both blocks with the from-out-of-order hint, as out-of-order head
@@ -4901,7 +4901,7 @@ func TestOutOfOrderBlockMergePreservesHint(t *testing.T) {
 	t.Cleanup(func() { querier.Close() })
 	got := query(t, querier, labels.MustNewMatcher(labels.MatchEqual, "name", "wal_only"))
 	require.Equal(t, map[string][]chunks.Sample{
-		`{name="wal_only"}`: {sample{t: 700, f: 42.0}},
+		`{name="wal_only"}`: {&sample{t: 700, f: 42.0}},
 	}, got)
 }
 
@@ -4947,8 +4947,8 @@ func TestCompactSelectedSeries_ChunkBoundarySampleNotLost(t *testing.T) {
 	actual := seriesSet[`{name="selected"}`]
 
 	expected := []chunks.Sample{
-		sample{t: 500, f: 1.0},
-		sample{t: chunkRange, f: 2.0},
+		&sample{t: 500, f: 1.0},
+		&sample{t: chunkRange, f: 2.0},
 	}
 	require.Equal(t, expected, actual,
 		"the sample at T=chunkRange (the chunk-range boundary) must be captured "+

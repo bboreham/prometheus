@@ -657,7 +657,7 @@ func TestSeriesEviction_RecreationIsDeclaredAfterTombstone(t *testing.T) {
 				q, err := db.Querier(math.MinInt64, math.MaxInt64)
 				require.NoError(t, err)
 				expected := query(t, q, evictionTestMatcher)
-				expected[lset.String()] = append(expected[lset.String()], sample{t: 400, f: 42}, sample{t: 500, f: 43})
+				expected[lset.String()] = append(expected[lset.String()], &sample{t: 400, f: 42}, &sample{t: 500, f: 43})
 
 				var newRef storage.SeriesRef
 				recreated := make(chan error, 1)
@@ -737,7 +737,7 @@ func TestSeriesEviction_RecreationIsDeclaredAfterTombstone(t *testing.T) {
 				require.True(t, labels.Equal(lset, newSeries.labels()))
 				headQuerier, err := NewBlockQuerier(reopened.Head(), math.MinInt64, math.MaxInt64)
 				require.NoError(t, err)
-				require.Equal(t, []chunks.Sample{sample{t: 400, f: 42}, sample{t: 500, f: 43}}, query(t, headQuerier, evictionTestMatcher)[lset.String()])
+				require.Equal(t, []chunks.Sample{&sample{t: 400, f: 42}, &sample{t: 500, f: 43}}, query(t, headQuerier, evictionTestMatcher)[lset.String()])
 			})
 		})
 	}

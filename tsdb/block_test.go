@@ -235,7 +235,7 @@ func TestCorruptedChunk(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			tmpdir := t.TempDir()
 
-			series := storage.NewListSeries(labels.FromStrings("a", "b"), []chunks.Sample{sample{0, 1, 1, nil, nil}})
+			series := storage.NewListSeries(labels.FromStrings("a", "b"), []chunks.Sample{&sample{0, 1, 1, nil, nil}})
 			blockDir := createBlock(t, tmpdir, []storage.Series{series})
 			files, err := sequenceFiles(chunkDir(blockDir))
 			require.NoError(t, err)
@@ -295,7 +295,7 @@ func TestLabelValuesWithMatchers(t *testing.T) {
 		seriesEntries = append(seriesEntries, storage.NewListSeries(labels.FromStrings(
 			"tens", fmt.Sprintf("value%d", i/10),
 			"unique", fmt.Sprintf("value%d", i),
-		), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+		), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 	}
 
 	blockDir := createBlock(t, tmpdir, seriesEntries)
@@ -378,7 +378,7 @@ func TestBlockQuerierReturnsSortedLabelValues(t *testing.T) {
 	for i := 100; i > 0; i-- {
 		seriesEntries = append(seriesEntries, storage.NewListSeries(labels.FromStrings(
 			"__name__", fmt.Sprintf("value%d", i),
-		), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+		), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 	}
 
 	blockDir := createBlock(t, tmpdir, seriesEntries)
@@ -472,13 +472,13 @@ func TestReadIndexFormatV1(t *testing.T) {
 
 	q, err := NewBlockQuerier(block, 0, 1000)
 	require.NoError(t, err)
-	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: {sample{t: 1, f: 2}}}, query(t, q, labels.MustNewMatcher(labels.MatchEqual, "foo", "bar")))
+	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: {&sample{t: 1, f: 2}}}, query(t, q, labels.MustNewMatcher(labels.MatchEqual, "foo", "bar")))
 
 	q, err = NewBlockQuerier(block, 0, 1000)
 	require.NoError(t, err)
 	require.Equal(t, map[string][]chunks.Sample{
-		`{foo="bar"}`: {sample{t: 1, f: 2}},
-		`{foo="baz"}`: {sample{t: 3, f: 4}},
+		`{foo="bar"}`: {&sample{t: 1, f: 2}},
+		`{foo="baz"}`: {&sample{t: 3, f: 4}},
 	}, query(t, q, labels.MustNewMatcher(labels.MatchNotRegexp, "foo", "^.?$")))
 }
 
@@ -555,7 +555,7 @@ func BenchmarkLabelValuesWithMatchers(b *testing.B) {
 			"a_unique", fmt.Sprintf("value%d", i),
 			"b_tens", fmt.Sprintf("value%d", i/(metricCount/10)),
 			"c_ninety", fmt.Sprintf("value%d", i/(metricCount/10)/9), // "0" for the first 90%, then "1"
-		), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+		), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 	}
 
 	blockDir := createBlock(b, tmpdir, seriesEntries)
@@ -591,13 +591,13 @@ func TestLabelNamesWithMatchers(t *testing.T) {
 	for i := range 100 {
 		seriesEntries = append(seriesEntries, storage.NewListSeries(labels.FromStrings(
 			"unique", fmt.Sprintf("value%d", i),
-		), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+		), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 
 		if i%10 == 0 {
 			seriesEntries = append(seriesEntries, storage.NewListSeries(labels.FromStrings(
 				"tens", fmt.Sprintf("value%d", i/10),
 				"unique", fmt.Sprintf("value%d", i),
-			), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+			), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 		}
 
 		if i%20 == 0 {
@@ -605,7 +605,7 @@ func TestLabelNamesWithMatchers(t *testing.T) {
 				"tens", fmt.Sprintf("value%d", i/10),
 				"twenties", fmt.Sprintf("value%d", i/20),
 				"unique", fmt.Sprintf("value%d", i),
-			), []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+			), []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 		}
 	}
 
@@ -661,7 +661,7 @@ func TestBlockIndexReader_PostingsForLabelMatching(t *testing.T) {
 	testPostingsForLabelMatching(t, 2, func(t *testing.T, series []labels.Labels) IndexReader {
 		var seriesEntries []storage.Series
 		for _, s := range series {
-			seriesEntries = append(seriesEntries, storage.NewListSeries(s, []chunks.Sample{sample{0, 100, 0, nil, nil}}))
+			seriesEntries = append(seriesEntries, storage.NewListSeries(s, []chunks.Sample{&sample{0, 100, 0, nil, nil}}))
 		}
 
 		blockDir := createBlock(t, t.TempDir(), seriesEntries)
@@ -841,7 +841,7 @@ func createHeadWithOOOSamples(tb testing.TB, w *wlog.WL, series []storage.Series
 			count++
 			t, v := it.At()
 			if count%oooSampleFrequency == 0 {
-				os = append(os, sample{t: t, f: v})
+				os = append(os, &sample{t: t, f: v})
 				continue
 			}
 			ref, err = app.Append(ref, lset, 0, t, v, nil, nil, storage.AOptions{})
@@ -886,7 +886,7 @@ const (
 // genSeries generates series of float64 samples with a given number of labels and values.
 func genSeries(totalSeries, labelCount int, mint, maxt int64) []storage.Series {
 	return genSeriesFromSampleGenerator(totalSeries, labelCount, mint, maxt, 1, func(ts int64) chunks.Sample {
-		return sample{t: ts, f: rand.Float64()}
+		return &sample{t: ts, f: rand.Float64()}
 	})
 }
 
@@ -916,9 +916,9 @@ func genHistogramSeries(totalSeries, labelCount int, mint, maxt, step int64, flo
 			h.CounterResetHint = histogram.NotCounterReset
 		}
 		if floatHistogram {
-			return sample{t: ts, fh: h.ToFloat(nil)}
+			return &sample{t: ts, fh: h.ToFloat(nil)}
 		}
-		return sample{t: ts, h: h}
+		return &sample{t: ts, h: h}
 	})
 }
 
@@ -963,7 +963,7 @@ func genHistogramAndFloatSeries(totalSeries, labelCount int, mint, maxt, step in
 			floatSample = !floatSample
 		}
 
-		return s
+		return &s
 	})
 }
 
@@ -1002,7 +1002,7 @@ func populateSeries(lbls []map[string]string, mint, maxt int64) []storage.Series
 		}
 		samples := make([]chunks.Sample, 0, maxt-mint+1)
 		for t := mint; t <= maxt; t++ {
-			samples = append(samples, sample{t: t, f: rand.Float64()})
+			samples = append(samples, &sample{t: t, f: rand.Float64()})
 		}
 		series = append(series, storage.NewListSeries(labels.FromMap(lbl), samples))
 	}

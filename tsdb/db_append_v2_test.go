@@ -81,7 +81,7 @@ func TestDataAvailableOnlyAfterCommit_AppendV2(t *testing.T) {
 
 	seriesSet = query(t, querier, labels.MustNewMatcher(labels.MatchEqual, "foo", "bar"))
 
-	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: {sample{t: 0, f: 0}}}, seriesSet)
+	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: {&sample{t: 0, f: 0}}}, seriesSet)
 }
 
 // TestNoPanicAfterWALCorruption_AppendV2 ensures that querying the db after a WAL corruption doesn't cause a panic.
@@ -99,7 +99,7 @@ func TestNoPanicAfterWALCorruption_AppendV2(t *testing.T) {
 		for range 121 {
 			app := db.AppenderV2(ctx)
 			_, err := app.Append(0, labels.FromStrings("foo", "bar"), 0, maxt, 0, nil, nil, storage.AOptions{})
-			expSamples = append(expSamples, sample{t: maxt, f: 0})
+			expSamples = append(expSamples, &sample{t: maxt, f: 0})
 			require.NoError(t, err)
 			require.NoError(t, app.Commit())
 			maxt++
@@ -272,11 +272,11 @@ func TestDBAppenderV2_AddRef(t *testing.T) {
 
 	require.Equal(t, map[string][]chunks.Sample{
 		labels.FromStrings("a", "b").String(): {
-			sample{t: 123, f: 0},
-			sample{t: 124, f: 1},
-			sample{t: 125, f: 0},
-			sample{t: 133, f: 1},
-			sample{t: 143, f: 2},
+			&sample{t: 123, f: 0},
+			&sample{t: 124, f: 1},
+			&sample{t: 125, f: 0},
+			&sample{t: 133, f: 1},
+			&sample{t: 143, f: 2},
 		},
 	}, res)
 }
@@ -369,7 +369,7 @@ func TestDeleteSimple_AppendV2(t *testing.T) {
 
 			expSamples := make([]chunks.Sample, 0, len(c.remaint))
 			for _, ts := range c.remaint {
-				expSamples = append(expSamples, sample{0, ts, smpls[ts], nil, nil})
+				expSamples = append(expSamples, &sample{0, ts, smpls[ts], nil, nil})
 			}
 
 			expss := newMockSeriesSet([]storage.Series{
@@ -504,7 +504,7 @@ func TestSkippingInvalidValuesInSameTxn_AppendV2(t *testing.T) {
 	ssMap := query(t, q, labels.MustNewMatcher(labels.MatchEqual, "a", "b"))
 
 	require.Equal(t, map[string][]chunks.Sample{
-		labels.New(labels.Label{Name: "a", Value: "b"}).String(): {sample{0, 0, 1, nil, nil}},
+		labels.New(labels.Label{Name: "a", Value: "b"}).String(): {&sample{0, 0, 1, nil, nil}},
 	}, ssMap)
 
 	// Append Out of Order Value.
@@ -521,7 +521,7 @@ func TestSkippingInvalidValuesInSameTxn_AppendV2(t *testing.T) {
 	ssMap = query(t, q, labels.MustNewMatcher(labels.MatchEqual, "a", "b"))
 
 	require.Equal(t, map[string][]chunks.Sample{
-		labels.New(labels.Label{Name: "a", Value: "b"}).String(): {sample{0, 0, 1, nil, nil}, sample{0, 10, 3, nil, nil}},
+		labels.New(labels.Label{Name: "a", Value: "b"}).String(): {&sample{0, 0, 1, nil, nil}, &sample{0, 10, 3, nil, nil}},
 	}, ssMap)
 }
 
@@ -666,7 +666,7 @@ func TestDB_SnapshotWithDelete_AppendV2(t *testing.T) {
 
 			expSamples := make([]chunks.Sample, 0, len(c.remaint))
 			for _, ts := range c.remaint {
-				expSamples = append(expSamples, sample{0, ts, smpls[ts], nil, nil})
+				expSamples = append(expSamples, &sample{0, ts, smpls[ts], nil, nil})
 			}
 
 			expss := newMockSeriesSet([]storage.Series{
@@ -770,7 +770,7 @@ func TestDB_e2e_AppendV2(t *testing.T) {
 		for range numDatapoints {
 			v := rand.Float64()
 
-			series = append(series, sample{0, ts, v, nil, nil})
+			series = append(series, &sample{0, ts, v, nil, nil})
 
 			_, err := app.Append(0, lset, 0, ts, v, nil, nil, storage.AOptions{})
 			require.NoError(t, err)
@@ -1096,7 +1096,7 @@ func TestTombstoneClean_AppendV2(t *testing.T) {
 
 		expSamples := make([]chunks.Sample, 0, len(c.remaint))
 		for _, ts := range c.remaint {
-			expSamples = append(expSamples, sample{0, ts, smpls[ts], nil, nil})
+			expSamples = append(expSamples, &sample{0, ts, smpls[ts], nil, nil})
 		}
 
 		expss := newMockSeriesSet([]storage.Series{
@@ -3746,18 +3746,18 @@ func TestMultipleEncodingsCommitOrder_AppendV2(t *testing.T) {
 		if valType == chunkenc.ValFloat {
 			_, err := app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, float64(ts), nil, nil, storage.AOptions{})
 			require.NoError(t, err)
-			return sample{t: ts, f: float64(ts)}
+			return &sample{t: ts, f: float64(ts)}
 		}
 		if valType == chunkenc.ValHistogram {
 			h := tsdbutil.GenerateTestHistogram(ts)
 			_, err := app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, h, nil, storage.AOptions{})
 			require.NoError(t, err)
-			return sample{t: ts, h: h}
+			return &sample{t: ts, h: h}
 		}
 		fh := tsdbutil.GenerateTestFloatHistogram(ts)
 		_, err := app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, nil, fh, storage.AOptions{})
 		require.NoError(t, err)
-		return sample{t: ts, fh: fh}
+		return &sample{t: ts, fh: fh}
 	}
 
 	verifySamples := func(minT, maxT int64, expSamples []chunks.Sample, oooCount int) {
@@ -4405,7 +4405,7 @@ func TestQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, float64(ts), nil, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, f: float64(ts)}
+				return &sample{t: ts, f: float64(ts)}
 			},
 		},
 		"integer histogram": {
@@ -4417,7 +4417,7 @@ func TestQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, h, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
+				return &sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
 			},
 		},
 		"float histogram": {
@@ -4429,7 +4429,7 @@ func TestQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, nil, fh, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(ts)}
+				return &sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(ts)}
 			},
 		},
 		"integer histogram counter resets": {
@@ -4440,7 +4440,7 @@ func TestQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, h, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
+				return &sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
 			},
 		},
 	}
@@ -4718,7 +4718,7 @@ func TestChunkQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, float64(ts), nil, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, f: float64(ts)}
+				return &sample{t: ts, f: float64(ts)}
 			},
 		},
 		"integer histogram": {
@@ -4730,7 +4730,7 @@ func TestChunkQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, h, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
+				return &sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
 			},
 		},
 		"float histogram": {
@@ -4742,7 +4742,7 @@ func TestChunkQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, nil, fh, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(ts)}
+				return &sample{t: ts, fh: tsdbutil.GenerateTestFloatHistogram(ts)}
 			},
 		},
 		"integer histogram counter resets": {
@@ -4753,7 +4753,7 @@ func TestChunkQuerierOOOQuery_AppendV2(t *testing.T) {
 				return app.Append(0, labels.FromStrings("foo", "bar1"), 0, ts, 0, h, nil, storage.AOptions{})
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
-				return sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
+				return &sample{t: ts, h: tsdbutil.GenerateTestHistogram(ts)}
 			},
 		},
 		"integer histogram with recode": {
@@ -4764,7 +4764,7 @@ func TestChunkQuerierOOOQuery_AppendV2(t *testing.T) {
 			},
 			sampleFunc: func(ts int64) chunks.Sample {
 				n := ts / time.Minute.Milliseconds()
-				return sample{t: ts, h: nBucketHistogram(n)}
+				return &sample{t: ts, h: nBucketHistogram(n)}
 			},
 			// Only check in-use buckets for this scenario.
 			// Recoding adds empty buckets.
@@ -5886,7 +5886,7 @@ func TestOOOHistogramCompactionWithCounterResets_AppendV2(t *testing.T) {
 
 		var series1ExpSamplesPreCompact, series2ExpSamplesPreCompact, series1ExpSamplesPostCompact, series2ExpSamplesPostCompact []chunks.Sample
 
-		addSample := func(ts int64, l labels.Labels, val int, hint histogram.CounterResetHint) sample {
+		addSample := func(ts int64, l labels.Labels, val int, hint histogram.CounterResetHint) *sample {
 			app := db.AppenderV2(context.Background())
 			tsMs := ts * time.Minute.Milliseconds()
 			if floatHistogram {
@@ -5895,7 +5895,7 @@ func TestOOOHistogramCompactionWithCounterResets_AppendV2(t *testing.T) {
 				_, err := app.Append(0, l, 0, tsMs, 0, nil, h, storage.AOptions{})
 				require.NoError(t, err)
 				require.NoError(t, app.Commit())
-				return sample{t: tsMs, fh: h.Copy()}
+				return &sample{t: tsMs, fh: h.Copy()}
 			}
 
 			h := tsdbutil.GenerateTestHistogram(int64(val))
@@ -5903,7 +5903,7 @@ func TestOOOHistogramCompactionWithCounterResets_AppendV2(t *testing.T) {
 			_, err := app.Append(0, l, 0, tsMs, 0, h, nil, storage.AOptions{})
 			require.NoError(t, err)
 			require.NoError(t, app.Commit())
-			return sample{t: tsMs, h: h.Copy()}
+			return &sample{t: tsMs, h: h.Copy()}
 		}
 
 		// Add an in-order sample to each series.
@@ -6239,7 +6239,7 @@ func TestInterleavedInOrderAndOOOHistogramCompactionWithCounterResets_AppendV2(t
 
 		series1 := labels.FromStrings("foo", "bar1")
 
-		addSample := func(ts int64, l labels.Labels, val int) sample {
+		addSample := func(ts int64, l labels.Labels, val int) *sample {
 			app := db.AppenderV2(context.Background())
 			tsMs := ts
 			if floatHistogram {
@@ -6247,14 +6247,14 @@ func TestInterleavedInOrderAndOOOHistogramCompactionWithCounterResets_AppendV2(t
 				_, err := app.Append(0, l, 0, tsMs, 0, nil, h, storage.AOptions{})
 				require.NoError(t, err)
 				require.NoError(t, app.Commit())
-				return sample{t: tsMs, fh: h.Copy()}
+				return &sample{t: tsMs, fh: h.Copy()}
 			}
 
 			h := tsdbutil.GenerateTestHistogram(int64(val))
 			_, err := app.Append(0, l, 0, tsMs, 0, h, nil, storage.AOptions{})
 			require.NoError(t, err)
 			require.NoError(t, app.Commit())
-			return sample{t: tsMs, h: h.Copy()}
+			return &sample{t: tsMs, h: h.Copy()}
 		}
 
 		var expSamples []chunks.Sample
@@ -6475,9 +6475,9 @@ func TestWBLCorruption_AppendV2(t *testing.T) {
 			ts := m * time.Minute.Milliseconds()
 			_, err := app.Append(0, series1, 0, ts, float64(ts), nil, nil, storage.AOptions{})
 			require.NoError(t, err)
-			allSamples = append(allSamples, sample{t: ts, f: float64(ts)})
+			allSamples = append(allSamples, &sample{t: ts, f: float64(ts)})
 			if afterRestart {
-				expAfterRestart = append(expAfterRestart, sample{t: ts, f: float64(ts)})
+				expAfterRestart = append(expAfterRestart, &sample{t: ts, f: float64(ts)})
 			}
 		}
 		require.NoError(t, app.Commit())
@@ -7205,12 +7205,12 @@ func testHistogramAppendAndQueryHelperAppendV2(t *testing.T, floatHistogram bool
 			_, err = app.Append(0, lbls, 0, minute(tsMinute), 0, nil, h.ToFloat(nil), storage.AOptions{})
 			efh := h.ToFloat(nil)
 			efh.CounterResetHint = expCRH
-			*exp = append(*exp, sample{t: minute(tsMinute), fh: efh})
+			*exp = append(*exp, &sample{t: minute(tsMinute), fh: efh})
 		} else {
 			_, err = app.Append(0, lbls, 0, minute(tsMinute), 0, h.Copy(), nil, storage.AOptions{})
 			eh := h.Copy()
 			eh.CounterResetHint = expCRH
-			*exp = append(*exp, sample{t: minute(tsMinute), h: eh})
+			*exp = append(*exp, &sample{t: minute(tsMinute), h: eh})
 		}
 		require.NoError(t, err)
 		require.NoError(t, app.Commit())
@@ -7221,7 +7221,7 @@ func testHistogramAppendAndQueryHelperAppendV2(t *testing.T, floatHistogram bool
 		_, err := app.Append(0, lbls, 0, minute(tsMinute), val, nil, nil, storage.AOptions{})
 		require.NoError(t, err)
 		require.NoError(t, app.Commit())
-		*exp = append(*exp, sample{t: minute(tsMinute), f: val})
+		*exp = append(*exp, &sample{t: minute(tsMinute), f: val})
 	}
 
 	testQuery := func(t *testing.T, name, value string, exp map[string][]chunks.Sample) {
@@ -7293,12 +7293,12 @@ func testHistogramAppendAndQueryHelperAppendV2(t *testing.T, floatHistogram bool
 				lh := exp1[len(exp1)-1].FH().Copy()
 				lh.PositiveSpans[1].Length++
 				lh.PositiveBuckets = append(lh.PositiveBuckets, 0)
-				exp1[len(exp1)-1] = sample{t: exp1[len(exp1)-1].T(), fh: lh}
+				exp1[len(exp1)-1] = &sample{t: exp1[len(exp1)-1].T(), fh: lh}
 			} else {
 				lh := exp1[len(exp1)-1].H().Copy()
 				lh.PositiveSpans[1].Length++
 				lh.PositiveBuckets = append(lh.PositiveBuckets, -2) // -2 makes the last bucket 0.
-				exp1[len(exp1)-1] = sample{t: exp1[len(exp1)-1].T(), h: lh}
+				exp1[len(exp1)-1] = &sample{t: exp1[len(exp1)-1].T(), h: lh}
 			}
 
 			// This histogram with new bucket at the end causes the re-encoding of the previous histogram.
@@ -7318,25 +7318,25 @@ func testHistogramAppendAndQueryHelperAppendV2(t *testing.T, floatHistogram bool
 				lh.PositiveSpans[0].Length++
 				lh.PositiveSpans[1].Offset--
 				lh.PositiveBuckets = []float64{2, 3, 0, 2, 2, 0}
-				exp1[len(exp1)-2] = sample{t: exp1[len(exp1)-2].T(), fh: lh}
+				exp1[len(exp1)-2] = &sample{t: exp1[len(exp1)-2].T(), fh: lh}
 
 				lh = exp1[len(exp1)-1].FH().Copy()
 				lh.PositiveSpans[0].Length++
 				lh.PositiveSpans[1].Offset--
 				lh.PositiveBuckets = []float64{2, 3, 0, 2, 2, 3}
-				exp1[len(exp1)-1] = sample{t: exp1[len(exp1)-1].T(), fh: lh}
+				exp1[len(exp1)-1] = &sample{t: exp1[len(exp1)-1].T(), fh: lh}
 			} else {
 				lh := exp1[len(exp1)-2].H().Copy()
 				lh.PositiveSpans[0].Length++
 				lh.PositiveSpans[1].Offset--
 				lh.PositiveBuckets = []int64{2, 1, -3, 2, 0, -2}
-				exp1[len(exp1)-2] = sample{t: exp1[len(exp1)-2].T(), h: lh}
+				exp1[len(exp1)-2] = &sample{t: exp1[len(exp1)-2].T(), h: lh}
 
 				lh = exp1[len(exp1)-1].H().Copy()
 				lh.PositiveSpans[0].Length++
 				lh.PositiveSpans[1].Offset--
 				lh.PositiveBuckets = []int64{2, 1, -3, 2, 0, 1}
-				exp1[len(exp1)-1] = sample{t: exp1[len(exp1)-1].T(), h: lh}
+				exp1[len(exp1)-1] = &sample{t: exp1[len(exp1)-1].T(), h: lh}
 			}
 
 			// Now we add the new buckets in between. Empty bucket is again not present for the old histogram.
@@ -7360,23 +7360,23 @@ func testHistogramAppendAndQueryHelperAppendV2(t *testing.T, floatHistogram bool
 				h7 := exp1[l-7].FH()
 				h7.PositiveSpans = exp1[l-1].FH().PositiveSpans
 				h7.PositiveBuckets = []float64{2, 3, 0, 2, 2, 0}
-				exp1[l-7] = sample{t: exp1[l-7].T(), fh: h7}
+				exp1[l-7] = &sample{t: exp1[l-7].T(), fh: h7}
 
 				h6 := exp1[l-6].FH()
 				h6.PositiveSpans = exp1[l-1].FH().PositiveSpans
 				h6.PositiveBuckets = []float64{2, 3, 0, 2, 2, 3}
-				exp1[l-6] = sample{t: exp1[l-6].T(), fh: h6}
+				exp1[l-6] = &sample{t: exp1[l-6].T(), fh: h6}
 			} else {
 				l := len(exp1)
 				h7 := exp1[l-7].H()
 				h7.PositiveSpans = exp1[l-1].H().PositiveSpans
 				h7.PositiveBuckets = []int64{2, 1, -3, 2, 0, -2} // -3 and -2 are the empty buckets.
-				exp1[l-7] = sample{t: exp1[l-7].T(), h: h7}
+				exp1[l-7] = &sample{t: exp1[l-7].T(), h: h7}
 
 				h6 := exp1[l-6].H()
 				h6.PositiveSpans = exp1[l-1].H().PositiveSpans
 				h6.PositiveBuckets = []int64{2, 1, -3, 2, 0, 1} // -3 is the empty bucket.
-				exp1[l-6] = sample{t: exp1[l-6].T(), h: h6}
+				exp1[l-6] = &sample{t: exp1[l-6].T(), h: h6}
 			}
 
 			testQuery(t, "foo", "bar1", map[string][]chunks.Sample{series1.String(): exp1})
@@ -7484,7 +7484,7 @@ func TestOOONativeHistogramsSettings_AppendV2(t *testing.T) {
 		require.NoError(t, err)
 		act := query(t, q, labels.MustNewMatcher(labels.MatchEqual, "foo", "bar"))
 		require.Equal(t, map[string][]chunks.Sample{
-			l.String(): {sample{t: 100, h: h}},
+			l.String(): {&sample{t: 100, h: h}},
 		}, act)
 	})
 	t.Run("Test OOO native histograms when both OOO and Native Histograms are enabled", func(t *testing.T) {
@@ -7509,7 +7509,7 @@ func TestOOONativeHistogramsSettings_AppendV2(t *testing.T) {
 		require.NoError(t, err)
 		act := query(t, q, labels.MustNewMatcher(labels.MatchEqual, "foo", "bar"))
 		requireEqualSeries(t, map[string][]chunks.Sample{
-			l.String(): {sample{t: 100, h: h}, sample{t: 150, h: h}, sample{t: 200, h: h}},
+			l.String(): {&sample{t: 100, h: h}, &sample{t: 150, h: h}, &sample{t: 200, h: h}},
 		}, act, true)
 	})
 }

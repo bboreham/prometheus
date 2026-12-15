@@ -110,8 +110,8 @@ func TestHeadAppenderV2_WALMultiRef(t *testing.T) {
 	// The samples before the new ref should be discarded since Head truncation
 	// happens only after compacting the Head.
 	require.Equal(t, map[string][]chunks.Sample{`{foo="bar"}`: {
-		sample{0, 1700, 3, nil, nil},
-		sample{0, 2000, 4, nil, nil},
+		&sample{0, 1700, 3, nil, nil},
+		&sample{0, 2000, 4, nil, nil},
 	}}, series)
 }
 
@@ -331,7 +331,7 @@ func TestHeadAppenderV2_DeleteSimple(t *testing.T) {
 						storage.NewListSeries(lblsDefault, func() []chunks.Sample {
 							ss := make([]chunks.Sample, 0, len(c.smplsExp))
 							for _, s := range c.smplsExp {
-								ss = append(ss, s)
+								ss = append(ss, &s)
 							}
 							return ss
 						}(),
@@ -408,7 +408,7 @@ func TestHeadAppenderV2_DeleteUntilCurrMax(t *testing.T) {
 	it = exps.Iterator(nil)
 	resSamples, err := storage.ExpandSamples(it, newSample)
 	require.NoError(t, err)
-	require.Equal(t, []chunks.Sample{sample{0, 11, 1, nil, nil}}, resSamples)
+	require.Equal(t, []chunks.Sample{&sample{0, 11, 1, nil, nil}}, resSamples)
 	for res.Next() {
 	}
 	require.NoError(t, res.Err())
@@ -525,7 +525,7 @@ func TestHeadAppenderV2_Delete_e2e(t *testing.T) {
 			v := rand.Float64()
 			_, err := app.Append(0, ls, 0, ts, v, nil, nil, storage.AOptions{})
 			require.NoError(t, err)
-			series = append(series, sample{0, ts, v, nil, nil})
+			series = append(series, &sample{0, ts, v, nil, nil})
 			ts += rand.Int63n(timeInterval) + 1
 		}
 		seriesMap[labels.New(l...).String()] = series
@@ -1369,7 +1369,7 @@ func TestDataMissingOnQueryDuringCompaction_AppenderV2(t *testing.T) {
 		ref, err = app.Append(ref, labels.FromStrings("a", "b"), 0, ts, float64(i), nil, nil, storage.AOptions{})
 		require.NoError(t, err)
 		maxt = ts
-		expSamples = append(expSamples, sample{0, ts, float64(i), nil, nil})
+		expSamples = append(expSamples, &sample{0, ts, float64(i), nil, nil})
 	}
 	require.NoError(t, app.Commit())
 
@@ -1652,7 +1652,7 @@ func TestHeadAppenderV2_Append_Histogram(t *testing.T) {
 			for _, h := range tsdbutil.GenerateTestHistograms(numHistograms) {
 				_, err := app.Append(0, l, 0, ingestTs, 0, h, nil, storage.AOptions{})
 				require.NoError(t, err)
-				expHistograms = append(expHistograms, sample{t: ingestTs, h: h})
+				expHistograms = append(expHistograms, &sample{t: ingestTs, h: h})
 				ingestTs++
 				if ingestTs%50 == 0 {
 					require.NoError(t, app.Commit())
@@ -1664,7 +1664,7 @@ func TestHeadAppenderV2_Append_Histogram(t *testing.T) {
 			for _, h := range tsdbutil.GenerateTestGaugeHistograms(numHistograms) {
 				_, err := app.Append(0, l, 0, ingestTs, 0, h, nil, storage.AOptions{})
 				require.NoError(t, err)
-				expHistograms = append(expHistograms, sample{t: ingestTs, h: h})
+				expHistograms = append(expHistograms, &sample{t: ingestTs, h: h})
 				ingestTs++
 				if ingestTs%50 == 0 {
 					require.NoError(t, app.Commit())
@@ -1678,7 +1678,7 @@ func TestHeadAppenderV2_Append_Histogram(t *testing.T) {
 			for _, fh := range tsdbutil.GenerateTestFloatHistograms(numHistograms) {
 				_, err := app.Append(0, l, 0, ingestTs, 0, nil, fh, storage.AOptions{})
 				require.NoError(t, err)
-				expFloatHistograms = append(expFloatHistograms, sample{t: ingestTs, fh: fh})
+				expFloatHistograms = append(expFloatHistograms, &sample{t: ingestTs, fh: fh})
 				ingestTs++
 				if ingestTs%50 == 0 {
 					require.NoError(t, app.Commit())
@@ -1690,7 +1690,7 @@ func TestHeadAppenderV2_Append_Histogram(t *testing.T) {
 			for _, fh := range tsdbutil.GenerateTestGaugeFloatHistograms(numHistograms) {
 				_, err := app.Append(0, l, 0, ingestTs, 0, nil, fh, storage.AOptions{})
 				require.NoError(t, err)
-				expFloatHistograms = append(expFloatHistograms, sample{t: ingestTs, fh: fh})
+				expFloatHistograms = append(expFloatHistograms, &sample{t: ingestTs, fh: fh})
 				ingestTs++
 				if ingestTs%50 == 0 {
 					require.NoError(t, app.Commit())
@@ -1719,10 +1719,10 @@ func TestHeadAppenderV2_Append_Histogram(t *testing.T) {
 				switch typ {
 				case chunkenc.ValHistogram:
 					ts, h := it.AtHistogram(nil)
-					actHistograms = append(actHistograms, sample{t: ts, h: h})
+					actHistograms = append(actHistograms, &sample{t: ts, h: h})
 				case chunkenc.ValFloatHistogram:
 					ts, fh := it.AtFloatHistogram(nil)
-					actFloatHistograms = append(actFloatHistograms, sample{t: ts, fh: fh})
+					actFloatHistograms = append(actFloatHistograms, &sample{t: ts, fh: fh})
 				}
 			}
 
@@ -1768,7 +1768,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 			h.NegativeBuckets = h.PositiveBuckets
 			_, err := app.Append(0, s1, 0, ts, 0, h, nil, storage.AOptions{})
 			require.NoError(t, err)
-			exp[k1] = append(exp[k1], sample{t: ts, h: h.Copy()})
+			exp[k1] = append(exp[k1], &sample{t: ts, h: h.Copy()})
 			ts++
 			if ts%5 == 0 {
 				require.NoError(t, app.Commit())
@@ -1790,7 +1790,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 			h.NegativeBuckets = h.PositiveBuckets
 			_, err := app.Append(0, s1, 0, ts, 0, nil, h, storage.AOptions{})
 			require.NoError(t, err)
-			exp[k1] = append(exp[k1], sample{t: ts, fh: h.Copy()})
+			exp[k1] = append(exp[k1], &sample{t: ts, fh: h.Copy()})
 			ts++
 			if ts%5 == 0 {
 				require.NoError(t, app.Commit())
@@ -1836,7 +1836,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 				// Need "unknown" hint after float sample.
 				eh.CounterResetHint = histogram.UnknownCounterReset
 			}
-			exp[k2] = append(exp[k2], sample{t: ts, h: eh})
+			exp[k2] = append(exp[k2], &sample{t: ts, h: eh})
 			if ts%20 == 0 {
 				require.NoError(t, app.Commit())
 				app = head.AppenderV2(context.Background())
@@ -1845,7 +1845,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 					ts++
 					_, err := app.Append(0, s2, 0, ts, float64(ts), nil, nil, storage.AOptions{})
 					require.NoError(t, err)
-					exp[k2] = append(exp[k2], sample{t: ts, f: float64(ts)})
+					exp[k2] = append(exp[k2], &sample{t: ts, f: float64(ts)})
 				}
 				require.NoError(t, app.Commit())
 				app = head.AppenderV2(context.Background())
@@ -1872,7 +1872,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 				// Need "unknown" hint after float sample.
 				eh.CounterResetHint = histogram.UnknownCounterReset
 			}
-			exp[k2] = append(exp[k2], sample{t: ts, fh: eh})
+			exp[k2] = append(exp[k2], &sample{t: ts, fh: eh})
 			if ts%20 == 0 {
 				require.NoError(t, app.Commit())
 				app = head.AppenderV2(context.Background())
@@ -1881,7 +1881,7 @@ func TestHistogramInWALAndMmapChunk_AppenderV2(t *testing.T) {
 					ts++
 					_, err := app.Append(0, s2, 0, ts, float64(ts), nil, nil, storage.AOptions{})
 					require.NoError(t, err)
-					exp[k2] = append(exp[k2], sample{t: ts, f: float64(ts)})
+					exp[k2] = append(exp[k2], &sample{t: ts, f: float64(ts)})
 				}
 				require.NoError(t, app.Commit())
 				app = head.AppenderV2(context.Background())
@@ -2051,17 +2051,17 @@ func TestChunkSnapshot_AppenderV2(t *testing.T) {
 							aOpts.Exemplars = []exemplar.Exemplar{newExemplar(lbls, ts)}
 						}
 						val := rand.Float64()
-						expSeries[lblStr] = append(expSeries[lblStr], sample{0, ts, val, nil, nil})
+						expSeries[lblStr] = append(expSeries[lblStr], &sample{0, ts, val, nil, nil})
 						_, err := app.Append(0, lbls, 0, ts, val, nil, nil, aOpts)
 						require.NoError(t, err)
 
 						hist := histograms[int(ts)]
-						expHist[lblsHistStr] = append(expHist[lblsHistStr], sample{0, ts, 0, hist, nil})
+						expHist[lblsHistStr] = append(expHist[lblsHistStr], &sample{0, ts, 0, hist, nil})
 						_, err = app.Append(0, lblsHist, 0, ts, 0, hist, nil, storage.AOptions{})
 						require.NoError(t, err)
 
 						floatHist := floatHistogram[int(ts)]
-						expFloatHist[lblsFloatHistStr] = append(expFloatHist[lblsFloatHistStr], sample{0, ts, 0, nil, floatHist})
+						expFloatHist[lblsFloatHistStr] = append(expFloatHist[lblsFloatHistStr], &sample{0, ts, 0, nil, floatHist})
 						_, err = app.Append(0, lblsFloatHist, 0, ts, 0, nil, floatHist, storage.AOptions{})
 						require.NoError(t, err)
 
@@ -2129,17 +2129,17 @@ func TestChunkSnapshot_AppenderV2(t *testing.T) {
 							aOpts.Exemplars = []exemplar.Exemplar{newExemplar(lbls, ts)}
 						}
 						val := rand.Float64()
-						expSeries[lblStr] = append(expSeries[lblStr], sample{0, ts, val, nil, nil})
+						expSeries[lblStr] = append(expSeries[lblStr], &sample{0, ts, val, nil, nil})
 						_, err := app.Append(0, lbls, 0, ts, val, nil, nil, aOpts)
 						require.NoError(t, err)
 
 						hist := histograms[int(ts)]
-						expHist[lblsHistStr] = append(expHist[lblsHistStr], sample{0, ts, 0, hist, nil})
+						expHist[lblsHistStr] = append(expHist[lblsHistStr], &sample{0, ts, 0, hist, nil})
 						_, err = app.Append(0, lblsHist, 0, ts, 0, hist, nil, storage.AOptions{})
 						require.NoError(t, err)
 
 						floatHist := floatHistogram[int(ts)]
-						expFloatHist[lblsFloatHistStr] = append(expFloatHist[lblsFloatHistStr], sample{0, ts, 0, nil, floatHist})
+						expFloatHist[lblsFloatHistStr] = append(expFloatHist[lblsFloatHistStr], &sample{0, ts, 0, nil, floatHist})
 						_, err = app.Append(0, lblsFloatHist, 0, ts, 0, nil, floatHist, storage.AOptions{})
 						require.NoError(t, err)
 
@@ -2853,62 +2853,62 @@ func TestHeadAppenderV2_Append_DifferentEncodingSameSeries(t *testing.T) {
 		// Histograms that end up in the expected samples are copied here so that we
 		// can independently set the CounterResetHint later.
 		{
-			samples:   []chunks.Sample{sample{t: 100, h: hists[0].Copy()}},
+			samples:   []chunks.Sample{&sample{t: 100, h: hists[0].Copy()}},
 			expChunks: 1,
 		},
 		{
-			samples:   []chunks.Sample{sample{t: 200, f: 2}},
+			samples:   []chunks.Sample{&sample{t: 200, f: 2}},
 			expChunks: 2,
 		},
 		{
-			samples:   []chunks.Sample{sample{t: 210, fh: floatHists[0].Copy()}},
+			samples:   []chunks.Sample{&sample{t: 210, fh: floatHists[0].Copy()}},
 			expChunks: 3,
 		},
 		{
-			samples:   []chunks.Sample{sample{t: 220, h: hists[1].Copy()}},
+			samples:   []chunks.Sample{&sample{t: 220, h: hists[1].Copy()}},
 			expChunks: 4,
 		},
 		{
-			samples:   []chunks.Sample{sample{t: 230, fh: floatHists[3].Copy()}},
+			samples:   []chunks.Sample{&sample{t: 230, fh: floatHists[3].Copy()}},
 			expChunks: 5,
 		},
 		{
-			samples: []chunks.Sample{sample{t: 100, h: hists[2].Copy()}},
+			samples: []chunks.Sample{&sample{t: 100, h: hists[2].Copy()}},
 			err:     storage.ErrOutOfOrderSample,
 		},
 		{
-			samples:   []chunks.Sample{sample{t: 300, h: hists[3].Copy()}},
+			samples:   []chunks.Sample{&sample{t: 300, h: hists[3].Copy()}},
 			expChunks: 6,
 		},
 		{
-			samples: []chunks.Sample{sample{t: 100, f: 2}},
+			samples: []chunks.Sample{&sample{t: 100, f: 2}},
 			err:     storage.ErrOutOfOrderSample,
 		},
 		{
-			samples: []chunks.Sample{sample{t: 100, fh: floatHists[4].Copy()}},
+			samples: []chunks.Sample{&sample{t: 100, fh: floatHists[4].Copy()}},
 			err:     storage.ErrOutOfOrderSample,
 		},
 		// The three next tests all failed before #15177 was fixed.
 		{
 			samples: []chunks.Sample{
-				sample{t: 400, f: 4},
-				sample{t: 500, h: hists[5]},
-				sample{t: 600, f: 6},
+				&sample{t: 400, f: 4},
+				&sample{t: 500, h: hists[5]},
+				&sample{t: 600, f: 6},
 			},
 			expChunks: 9, // Each of the three samples above creates a new chunk because the type changes.
 		},
 		{
 			samples: []chunks.Sample{
-				sample{t: 700, h: hists[7]},
-				sample{t: 800, f: 8},
-				sample{t: 900, h: hists[9]},
+				&sample{t: 700, h: hists[7]},
+				&sample{t: 800, f: 8},
+				&sample{t: 900, h: hists[9]},
 			},
 			expChunks: 12, // Again each sample creates a new chunk.
 		},
 		{
 			samples: []chunks.Sample{
-				sample{t: 1000, fh: floatHists[7]},
-				sample{t: 1100, h: hists[9]},
+				&sample{t: 1000, fh: floatHists[7]},
+				&sample{t: 1100, h: hists[9]},
 			},
 			expChunks: 14, // Even changes between float and integer histogram create new chunks.
 		},
@@ -2937,9 +2937,9 @@ func TestHeadAppenderV2_Append_DifferentEncodingSameSeries(t *testing.T) {
 	for i, s := range expResult[1:] {
 		switch {
 		case s.H() != nil && expResult[i].H() == nil:
-			s.(sample).h.CounterResetHint = histogram.UnknownCounterReset
+			s.(*sample).h.CounterResetHint = histogram.UnknownCounterReset
 		case s.FH() != nil && expResult[i].FH() == nil:
-			s.(sample).fh.CounterResetHint = histogram.UnknownCounterReset
+			s.(*sample).fh.CounterResetHint = histogram.UnknownCounterReset
 		}
 	}
 
@@ -3325,7 +3325,7 @@ func TestReplayAfterMmapReplayError_AppenderV2(t *testing.T) {
 		var ref storage.SeriesRef
 		for i := range numSamples {
 			ref, err = app.Append(ref, lbls, 0, lastTs, float64(lastTs), nil, nil, storage.AOptions{})
-			expSamples = append(expSamples, sample{t: lastTs, f: float64(lastTs)})
+			expSamples = append(expSamples, &sample{t: lastTs, f: float64(lastTs)})
 			require.NoError(t, err)
 			lastTs += itvl
 			if i%10 == 0 {
@@ -3381,7 +3381,7 @@ func TestHeadAppenderV2_Append_OOOWithNoSeries(t *testing.T) {
 	}
 }
 
-func testHeadAppenderV2AppendOOOWithNoSeries(t *testing.T, appendFunc func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, sample, error)) {
+func testHeadAppenderV2AppendOOOWithNoSeries(t *testing.T, appendFunc func(appender storage.AppenderV2, lbls labels.Labels, ts, value int64) (storage.SeriesRef, chunks.Sample, error)) {
 	dir := t.TempDir()
 	wal, err := wlog.NewSize(nil, nil, filepath.Join(dir, "wal"), 32768, compression.Snappy)
 	require.NoError(t, err)
@@ -4074,9 +4074,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 101, fSample: 10, st: 1},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, f: 0},
-				sample{t: 100, f: 10},
-				sample{t: 101, f: 10},
+				&sample{t: 1, f: 0},
+				&sample{t: 100, f: 10},
+				&sample{t: 101, f: 10},
 			},
 		},
 		{
@@ -4087,9 +4087,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroHistogram},
-					sample{t: 100, h: testHistogram},
-					sample{t: 101, h: testHistogram},
+					&sample{t: 1, h: testZeroHistogram},
+					&sample{t: 100, h: testHistogram},
+					&sample{t: 101, h: testHistogram},
 				}
 			}(),
 		},
@@ -4101,9 +4101,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatHistogram},
-					sample{t: 100, fh: testFloatHistogram},
-					sample{t: 101, fh: testFloatHistogram},
+					&sample{t: 1, fh: testZeroFloatHistogram},
+					&sample{t: 100, fh: testFloatHistogram},
+					&sample{t: 101, fh: testFloatHistogram},
 				}
 			}(),
 		},
@@ -4115,9 +4115,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroNHCB},
-					sample{t: 100, h: testNHCB},
-					sample{t: 101, h: testNHCB},
+					&sample{t: 1, h: testZeroNHCB},
+					&sample{t: 100, h: testNHCB},
+					&sample{t: 101, h: testNHCB},
 				}
 			}(),
 		},
@@ -4129,9 +4129,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatNHCB},
-					sample{t: 100, fh: testFloatNHCB},
-					sample{t: 101, fh: testFloatNHCB},
+					&sample{t: 1, fh: testZeroFloatNHCB},
+					&sample{t: 100, fh: testFloatNHCB},
+					&sample{t: 101, fh: testFloatNHCB},
 				}
 			}(),
 		},
@@ -4142,9 +4142,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 101, fSample: 10, st: 1},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, f: 0},
-				sample{t: 100, f: 10},
-				sample{t: 101, f: 10},
+				&sample{t: 1, f: 0},
+				&sample{t: 100, f: 10},
+				&sample{t: 101, f: 10},
 			},
 		},
 		{
@@ -4155,9 +4155,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroHistogram},
-					sample{t: 100, h: testHistogram},
-					sample{t: 101, h: testHistogram},
+					&sample{t: 1, h: testZeroHistogram},
+					&sample{t: 100, h: testHistogram},
+					&sample{t: 101, h: testHistogram},
 				}
 			}(),
 		},
@@ -4169,9 +4169,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatHistogram},
-					sample{t: 100, fh: testFloatHistogram},
-					sample{t: 101, fh: testFloatHistogram},
+					&sample{t: 1, fh: testZeroFloatHistogram},
+					&sample{t: 100, fh: testFloatHistogram},
+					&sample{t: 101, fh: testFloatHistogram},
 				}
 			}(),
 		},
@@ -4183,9 +4183,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroNHCB},
-					sample{t: 100, h: testNHCB},
-					sample{t: 101, h: testNHCB},
+					&sample{t: 1, h: testZeroNHCB},
+					&sample{t: 100, h: testNHCB},
+					&sample{t: 101, h: testNHCB},
 				}
 			}(),
 		},
@@ -4197,9 +4197,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatNHCB},
-					sample{t: 100, fh: testFloatNHCB},
-					sample{t: 101, fh: testFloatNHCB},
+					&sample{t: 1, fh: testZeroFloatNHCB},
+					&sample{t: 100, fh: testFloatNHCB},
+					&sample{t: 101, fh: testFloatNHCB},
 				}
 			}(),
 		},
@@ -4210,10 +4210,10 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 102, fSample: 10, st: 101},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, f: 0},
-				sample{t: 100, f: 10},
-				sample{t: 101, f: 0},
-				sample{t: 102, f: 10},
+				&sample{t: 1, f: 0},
+				&sample{t: 100, f: 10},
+				&sample{t: 101, f: 0},
+				&sample{t: 102, f: 10},
 			},
 		},
 		{
@@ -4223,10 +4223,10 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 102, h: testHistogram, st: 101},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, h: testZeroHistogram},
-				sample{t: 100, h: testHistogram},
-				sample{t: 101, h: testZeroHistogram},
-				sample{t: 102, h: testHistogram},
+				&sample{t: 1, h: testZeroHistogram},
+				&sample{t: 100, h: testHistogram},
+				&sample{t: 101, h: testZeroHistogram},
+				&sample{t: 102, h: testHistogram},
 			},
 		},
 		{
@@ -4236,10 +4236,10 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 102, fh: testFloatHistogram, st: 101},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, fh: testZeroFloatHistogram},
-				sample{t: 100, fh: testFloatHistogram},
-				sample{t: 101, fh: testZeroFloatHistogram},
-				sample{t: 102, fh: testFloatHistogram},
+				&sample{t: 1, fh: testZeroFloatHistogram},
+				&sample{t: 100, fh: testFloatHistogram},
+				&sample{t: 101, fh: testZeroFloatHistogram},
+				&sample{t: 102, fh: testFloatHistogram},
 			},
 		},
 		{
@@ -4249,10 +4249,10 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 102, h: testNHCB, st: 101},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, h: testZeroNHCB},
-				sample{t: 100, h: testNHCB},
-				sample{t: 101, h: testZeroNHCB},
-				sample{t: 102, h: testNHCB},
+				&sample{t: 1, h: testZeroNHCB},
+				&sample{t: 100, h: testNHCB},
+				&sample{t: 101, h: testZeroNHCB},
+				&sample{t: 102, h: testNHCB},
 			},
 		},
 		{
@@ -4262,10 +4262,10 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 102, fh: testFloatNHCB, st: 101},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, fh: testZeroFloatNHCB},
-				sample{t: 100, fh: testFloatNHCB},
-				sample{t: 101, fh: testZeroFloatNHCB},
-				sample{t: 102, fh: testFloatNHCB},
+				&sample{t: 1, fh: testZeroFloatNHCB},
+				&sample{t: 100, fh: testFloatNHCB},
+				&sample{t: 101, fh: testZeroFloatNHCB},
+				&sample{t: 102, fh: testFloatNHCB},
 			},
 		},
 		{
@@ -4275,9 +4275,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				{ts: 101, fSample: 10, st: 100},
 			},
 			expectedSamples: []chunks.Sample{
-				sample{t: 1, f: 0},
-				sample{t: 100, f: 10},
-				sample{t: 101, f: 10},
+				&sample{t: 1, f: 0},
+				&sample{t: 100, f: 10},
+				&sample{t: 101, f: 10},
 			},
 		},
 		{
@@ -4288,9 +4288,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroHistogram},
-					sample{t: 100, h: testHistogram},
-					sample{t: 101, h: testHistogram},
+					&sample{t: 1, h: testZeroHistogram},
+					&sample{t: 100, h: testHistogram},
+					&sample{t: 101, h: testHistogram},
 				}
 			}(),
 		},
@@ -4302,9 +4302,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatHistogram},
-					sample{t: 100, fh: testFloatHistogram},
-					sample{t: 101, fh: testFloatHistogram},
+					&sample{t: 1, fh: testZeroFloatHistogram},
+					&sample{t: 100, fh: testFloatHistogram},
+					&sample{t: 101, fh: testFloatHistogram},
 				}
 			}(),
 		},
@@ -4316,9 +4316,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, h: testZeroNHCB},
-					sample{t: 100, h: testNHCB},
-					sample{t: 101, h: testNHCB},
+					&sample{t: 1, h: testZeroNHCB},
+					&sample{t: 100, h: testNHCB},
+					&sample{t: 101, h: testNHCB},
 				}
 			}(),
 		},
@@ -4330,9 +4330,9 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			},
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 1, fh: testZeroFloatNHCB},
-					sample{t: 100, fh: testFloatNHCB},
-					sample{t: 101, fh: testFloatNHCB},
+					&sample{t: 1, fh: testZeroFloatNHCB},
+					&sample{t: 100, fh: testFloatNHCB},
+					&sample{t: 101, fh: testFloatNHCB},
 				}
 			}(),
 		},
@@ -4345,7 +4345,7 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			// ST should be ignored, but sample appended.
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 100, f: 10},
+					&sample{t: 100, f: 10},
 				}
 			}(),
 		},
@@ -4362,7 +4362,7 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, h: firstSample},
+					&sample{t: 100, h: firstSample},
 				}
 			}(),
 		},
@@ -4379,7 +4379,7 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testFloatHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, fh: firstSample},
+					&sample{t: 100, fh: firstSample},
 				}
 			}(),
 		},
@@ -4396,7 +4396,7 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testNHCB.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, h: firstSample},
+					&sample{t: 100, h: firstSample},
 				}
 			}(),
 		},
@@ -4413,7 +4413,7 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testFloatNHCB.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, fh: firstSample},
+					&sample{t: 100, fh: firstSample},
 				}
 			}(),
 		},
@@ -4427,8 +4427,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			// ST should be ignored, but sample appended.
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 100, f: 10},
-					sample{t: 200, f: 10},
+					&sample{t: 100, f: 10},
+					&sample{t: 200, f: 10},
 				}
 			}(),
 		},
@@ -4446,8 +4446,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, h: firstSample},
-					sample{t: 200, h: testHistogram},
+					&sample{t: 100, h: firstSample},
+					&sample{t: 200, h: testHistogram},
 				}
 			}(),
 		},
@@ -4465,8 +4465,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testFloatHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, fh: firstSample},
-					sample{t: 200, fh: testFloatHistogram},
+					&sample{t: 100, fh: firstSample},
+					&sample{t: 200, fh: testFloatHistogram},
 				}
 			}(),
 		},
@@ -4484,8 +4484,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testNHCB.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, h: firstSample},
-					sample{t: 200, h: testNHCB},
+					&sample{t: 100, h: firstSample},
+					&sample{t: 200, h: testNHCB},
 				}
 			}(),
 		},
@@ -4503,8 +4503,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testFloatNHCB.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 100, fh: firstSample},
-					sample{t: 200, fh: testFloatNHCB},
+					&sample{t: 100, fh: firstSample},
+					&sample{t: 200, fh: testFloatNHCB},
 				}
 			}(),
 		},
@@ -4518,8 +4518,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 			// ST should be ignored, but sample appended.
 			expectedSamples: func() []chunks.Sample {
 				return []chunks.Sample{
-					sample{t: 200, f: 10},
-					sample{t: 300, f: 10},
+					&sample{t: 200, f: 10},
+					&sample{t: 300, f: 10},
 				}
 			}(),
 		},
@@ -4537,8 +4537,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 200, h: firstSample},
-					sample{t: 300, h: testHistogram},
+					&sample{t: 200, h: firstSample},
+					&sample{t: 300, h: testHistogram},
 				}
 			}(),
 		},
@@ -4556,8 +4556,8 @@ func TestHeadAppenderV2_Append_EnableSTAsZeroSample(t *testing.T) {
 				firstSample := testFloatHistogram.Copy()
 				firstSample.CounterResetHint = histogram.UnknownCounterReset
 				return []chunks.Sample{
-					sample{t: 200, fh: firstSample},
-					sample{t: 300, fh: testFloatHistogram},
+					&sample{t: 200, fh: firstSample},
+					&sample{t: 300, fh: testFloatHistogram},
 				}
 			}(),
 		},
