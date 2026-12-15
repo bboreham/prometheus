@@ -22,6 +22,7 @@ import (
 	"github.com/prometheus/prometheus/model/histogram"
 	"github.com/prometheus/prometheus/model/labels"
 	"github.com/prometheus/prometheus/storage"
+	"github.com/prometheus/prometheus/tsdb/chunkenc"
 	"github.com/prometheus/prometheus/tsdb/chunks"
 	"github.com/prometheus/prometheus/tsdb/tsdbutil"
 )
@@ -35,6 +36,47 @@ const (
 	gaugeIntHistogram           = "gauge int histogram"
 	gaugeFloatHistogram         = "gauge float histogram"
 )
+
+type sample struct {
+	st int64
+	t  int64
+	f  float64
+	h  *histogram.Histogram
+	fh *histogram.FloatHistogram
+}
+
+func newSample(st, t int64, v float64, h *histogram.Histogram, fh *histogram.FloatHistogram) chunks.Sample {
+	return &sample{st, t, v, h, fh}
+}
+
+func (s *sample) T() int64 { return s.t }
+
+func (s *sample) ST() int64                     { return s.st }
+func (s *sample) F() float64                    { return s.f }
+func (s *sample) H() *histogram.Histogram       { return s.h }
+func (s *sample) FH() *histogram.FloatHistogram { return s.fh }
+
+func (s *sample) Type() chunkenc.ValueType {
+	switch {
+	case s.h != nil:
+		return chunkenc.ValHistogram
+	case s.fh != nil:
+		return chunkenc.ValFloatHistogram
+	default:
+		return chunkenc.ValFloat
+	}
+}
+
+func (s *sample) Copy() chunks.Sample {
+	c := sample{t: s.t, f: s.f}
+	if s.h != nil {
+		c.h = s.h.Copy()
+	}
+	if s.fh != nil {
+		c.fh = s.fh.Copy()
+	}
+	return &c
+}
 
 type testValue struct {
 	Ts                 int64

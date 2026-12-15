@@ -21,16 +21,24 @@ import (
 	"github.com/prometheus/prometheus/tsdb/chunkenc"
 )
 
+type oooSample struct {
+	st int64
+	t  int64
+	f  float64
+	h  *histogram.Histogram
+	fh *histogram.FloatHistogram
+}
+
 // OOOChunk maintains samples in time-ascending order.
 // Inserts for timestamps already seen, are dropped.
 // Samples are stored uncompressed to allow easy sorting.
 // Perhaps we can be more efficient later.
 type OOOChunk struct {
-	samples []sample
+	samples []oooSample
 }
 
 func NewOOOChunk() *OOOChunk {
-	return &OOOChunk{samples: make([]sample, 0, 4)}
+	return &OOOChunk{samples: make([]oooSample, 0, 4)}
 }
 
 // Insert inserts the sample such that order is maintained.
@@ -41,7 +49,7 @@ func (o *OOOChunk) Insert(st, t int64, v float64, h *histogram.Histogram, fh *hi
 	// try to append at the end first if the new timestamp is higher than the
 	// last known timestamp.
 	if len(o.samples) == 0 || t > o.samples[len(o.samples)-1].t {
-		o.samples = append(o.samples, sample{st, t, v, h, fh})
+		o.samples = append(o.samples, oooSample{st, t, v, h, fh})
 		return true
 	}
 
@@ -50,7 +58,7 @@ func (o *OOOChunk) Insert(st, t int64, v float64, h *histogram.Histogram, fh *hi
 
 	if i >= len(o.samples) {
 		// none found. append it at the end
-		o.samples = append(o.samples, sample{st, t, v, h, fh})
+		o.samples = append(o.samples, oooSample{st, t, v, h, fh})
 		return true
 	}
 
@@ -60,9 +68,9 @@ func (o *OOOChunk) Insert(st, t int64, v float64, h *histogram.Histogram, fh *hi
 	}
 
 	// Expand length by 1 to make room. use a zero sample, we will overwrite it anyway.
-	o.samples = append(o.samples, sample{})
+	o.samples = append(o.samples, oooSample{})
 	copy(o.samples[i+1:], o.samples[i:])
-	o.samples[i] = sample{st, t, v, h, fh}
+	o.samples[i] = oooSample{st, t, v, h, fh}
 
 	return true
 }
